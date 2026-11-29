@@ -7512,12 +7512,12 @@ point reference function ap Q$1 my vector @x =
     @x = *UNCHECKED* ( @y )
 
 ap *READ-WRITE* my data @D:    // `@= allocate' is implied
-    D.offset = D.first         // 8 converts bits to bytes.
+    D.offset = D.first
     D.step = flt64..size
     D.limit = 2
 
-D[0] = 5.5      // Computes and uses pointer @D[0]
-D[1] = -7.33    // Computes and uses pointer @D[1]
+D[0] = 5.5      // Computes and uses pointer D[0].@
+D[1] = -7.33    // Computes and uses pointer D[1].@
 flt64 x = D[0]  // Now x == 5.5
 flt64 y = D[1]  // Now y == -7.33
 flt64 z = D[2]  // Run time error: 2 >= upper bound of av
