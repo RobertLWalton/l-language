@@ -166,7 +166,7 @@ L-LANGUAGE
 (Draft 1d)
 \\[0.5ex]
 Robert L. Walton\\
-November 28, 2026
+November 29, 2026
 
 \bigskip
 
@@ -5859,6 +5859,25 @@ value pointed at, or write the value, but do not allow
 members or elements of the value to be accessed
 (members and elements of the copy may be accessed).
 
+Instead of defining {\tt load} and {\tt store} reference functions
+we can define a {\tt point} reference function with prototype:
+\begin{indpar}\label{..POINT} \tt
+point reference function $P2$ Q\$1 PTT\$1 @p2 = \\
+\hspace*{1in}( $P1$ Q\$1 PTT\$1 @p1 ) \ttkey{..point}
+\end{indpar}
+which converts a pointer of type $P1$ to a pointer of type $P2$.
+This conversion function is automatically called
+if a value pointed at by a pointer of type $P1$ is to
+be accessed.
+Then if $P2$ is {\tt dp} or {\tt ap},
+the $P2$ pointer can be used to not only read or write
+the value, but to also read or write members or elements of the
+value.
+
+You do not need to use wild cards in these definitions.
+See Reference Function Declarations \itemref{REFERENCE-FUNCTION-DECLARATIONS}
+for details.
+
 These functions are implicitly called when the target
 of a pointer variable is read or written.  For example:
 \begin{indpar}\begin{verbatim}
@@ -5866,6 +5885,7 @@ type file descriptor:
     uns32 length
     av uns8 name 
 av *READ-WRITE* file descriptor @file descriptor table
+    @= allocate ( 1000 )
 ap *READ-WRITE* uns number of files
 
 // Pointer to file descriptor table entry.
@@ -5877,31 +5897,31 @@ pointer type fdp is type data for fdp
 
 const too many files = std new exception ID ( "too many files" )
 
-fdp file descriptor @r = allocate ( file descriptor d ):
+fdp file descriptor @r = allocate ( file descriptor fd ):
     if number of files >= @file descriptor table..limit:
         throw too many files
-    data for fdp data:
+    data for fdp d:
         d.index = number of files
-    file descriptor table[number of files] = d
+    file descriptor table[number of files] = fd
     number of files += 1
-    @r = *UNCHECKED* ( data )
+    @r = *UNCHECKED* ( d )
 
 // Load and store reference functions for fdp
 //
 load reference function file descriptor r ( fdp file descriptor @p ):
-    data for fdp ddp = data for fdp ( @p )
-    r = file descriptor table[ddp.index]
+    data for fdp d = data for fdp ( @p )
+    r = file descriptor table[d.index]
 store reference function ( fdp file descriptor @p ) =
         file descriptor d:
-    data for fdp ddp = data for fdp ( @p )
-    file descriptor table[ddp.index] = d
+    data for fdp d = data for fdp ( @p )
+    file descriptor table[d.index] = d
 
 // Pointer conversion reference function for fdp
 //
-point reference function ap *READ-WRITE* file descriptor @r
+point reference function ap *READ-WRITE* file descriptor @r =
         ( fdp file descriptor @p ):
-    data for fdp ddp = data for fdp ( @p )
-    @r = file descriptor table[ddp.index].@
+    data for fdp d = data for fdp ( @p )
+    @r = file descriptor table[d.index].@
 
 // IMPORTANT: if load or store reference function is defined,
 //            a point reference function CANNOT be defined.
@@ -5910,109 +5930,32 @@ file descriptor my file:
     my file.length = 4096
     my file.name = "my file"
 file descriptor your file:
-    my file.length = 1024
-    my file.name = "your file"
+    your file.length = 1024
+    your file.name = "your file"
 
+// The following work if EITHER load & store OR point is defined.
+//
 fdp file descriptor @my file descriptor = allocate ( my file )
-file descriptor d1 = my file descriptor
+file descriptor d = my file descriptor
 my file descriptor = your file
-    
+// my file descriptor now == your file
 
-
-
-
+// The following work ONLY IF point is defined.
 //
-ap int @p:
-    p = 5
-        // This translates first to:
-        //   @p.* = 5
-        // and then translates further to:
-        //   @p..store = 5
-int x = p
-  // This translates first to:
-  //   int x = @p.*
-  // and then translates further to:
-  //   int x = @p..load
+uns32 len = my file descriptor .length   // == 1024
+my file descriptor .length = 2048
+next len = my file descriptor .length    // == 2048
+av uns8 n = my file descriptor .name    // == "your file"
+next n = "his file"
+my file descriptor .name = n
+next n = my file descriptor .name    // == "his file"
 \end{verbatim}\end{indpar}
 
 
-An alternative strategy is to convert a pointer of type $P1$
-to a pointer of type $P2$ that allows members and elements
-to be accessed.  Suppose we are given:
-\begin{indpar} \tt
-pointer type $P1$ is type $D1$ \\
-pointer type $P2$ is type $D2$
-\end{indpar}
+TBD
 
-Then we can define a reference function with the prototype:
-\begin{indpar}\label{..POINT} \tt
-point reference function $P2$ Q\$1 PTT\$1 @p2 = \\
-\hspace*{1in}( $P1$ Q\$1 PTT\$1 @p1 ) \ttkey{..point}
-\end{indpar}
-which converts a pointer of type $P1$ to a pointer of type $P2$.
-This conversion function is automatically called
-if a value pointed at by a pointer of type $P1$ is to
-be accessed, in preference to directly calling
-the {\tt ..load} and {\tt ..store} functions above.
-Then if $P2$ is {\tt dp}, {\tt ap}, {\tt bsp}, {\tt av},
-or {\tt bsv}, the $P2$ pointer can be used to not only read or write
-the value, but to also read or write members or elements of the
-value.
-
-For example:
-\begin{indpar}\begin{verbatim}
-// Assume that ..point is defined for P1 = ap and P2 = dp and
-// ..load and ..store are defined for P = dp.
-//
-ap int @p:
-    p = 5
-        // This first translates to:
-        //   @p.* = 5
-        // and then translates further to:
-        //   @p..point.* = 5
-        // and then translates to:
-        //   @p..point..store = 5
-int x = p
-    // This first translates to:
-    //   int x = @p.*
-    // and then translates further to:
-    //   int x = @p..point.*
-    // and then translates to:
-    //   int x = @p..point..load
-\end{verbatim}\end{indpar}
-
-Since {\tt @p..point} is syntactically a {\em reference-call},
-this {\em expression}
-can only match {\em reference-function-prototypes}, and such matches
-ignore the prototype result types, and use only the prototype
-argument types.\pagnote{REFERENCE-COMPOUND-CALL-DECLARATION-MATCHING}
-Generally an inserted call to {\tt ..point} can be matched only if there
-is at most one {\tt "..point"} function in the current context
-with suitable qualifiers and type (e.g., {\tt Q\$1} and {\tt PTT\$1})
-for a given $P1$).
-
-Because there can be at most one matching {\tt ..point} reference function
-declaration, {\tt ..point} calls can be chained by the compiler.  In particular,
-a {\tt ..point} reference function that produces an {\tt ap} result will
-be chained to the builtin:
-\begin{indpar}\begin{verbatim}
-point reference function dp Q$1 PTT$1 @r =
-        std ( ap Q$1 PTT$1 @p ) ..point:
-    std data for ap dap = std data for ap ( @p )
-    std data for dp ddp:
-        ddp.address = dap.base + dap.offset
-    @r = *UNCHECKED* ( ddp )
-\end{verbatim}\end{indpar}
-
-You can provide reference function definitions of {\tt ..point}
-with different actual
-types in place of {\tt PTT\$1}, and these will be used in preference
-to a definition that has the wild card {\tt PTT\$1}.
-
-Similar considerations apply to {\tt ..load} and {\tt .store}.  However
-if {\tt ..point} is defined, its use will be preferred.
-
-As a convenience feature, instead of defining {\tt ..point}, you
+As a convenience feature, instead of defining a {\tt point}
+reference function, you
 can define a (non-reference) function with prototype:
 \begin{indpar} \tt
 function $D2$ d2 = \\
