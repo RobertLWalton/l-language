@@ -7503,7 +7503,7 @@ point reference function ap Q$1 flt64 @x =
     av Q$1 flt64 @p = *UNCHECKED*
             ( @v, v.offset, v.step, v.limit )
         // See *UNCHECKED* above.
-    @x = @p[index]
+    @x = p[index].@
 
 type my data:
     *INCLUDE* my vector
@@ -7721,28 +7721,31 @@ The following is a second example of an inclusion function:
 \begin{indpar}[1em]\begin{verbatim}
 inclusion function const r =
         my vector ( macro TYPE-NAME, macro ELEMENT-TYPE ):
+    const SIZE = ELEMENT-TYPE..size
     const ALIGNMENT = ELEMENT-TYPE..alignment
-    r = *INCLUDE* ( TYPE-NAME, ALIGNMENT ):
+    r = *INCLUDE* ( TYPE-NAME, SIZE, ALIGNMENT ):
         type TYPE-NAME:
-            int offset     // Offset of first element in bytes.
-            int length     // Number of elements.
+            intptr offset  // Offset of first element.
+            intptr step    // Size of element.
+            intptr limit   // Number of elements.
             align ALIGNMENT
             *LABEL* first  // Offset of first element in bits.
 
         point reference function ap Q$1 ELEMENT-TYPE @x =
                 ( ap Q$1 TYPE-NAME @v ) [ int index ]:
             av Q$1 ELEMENT-TYPE @p = *UNCHECKED*
-                    ( @v, v.offset, 0, v.length )
+                    ( @v, v.offset, v.step, v.limit )
                 // See *UNCHECKED* above.
-            @x = @p[index]
+            @x = p[index].@
 
         allocator function ap QW$1 TYPE-NAME @r =
                 (uns length, uns alignment )
                 allocate [uns count]:
-            @r = std ( length + count * ELEMENT-TYPE..size,
-                       alignment ) allocate
-            r.offset = r.first/8
-            r.length = count
+            @r = std ( length + count * SIZE, alignment )
+	         allocate
+            r.offset = r.first
+            r.step = SIZE
+            r.limit = count
 
 my vector ( my data, flt )
 ap my data @D @= allocate [2]
