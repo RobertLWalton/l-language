@@ -7999,7 +7999,7 @@ distinct (but the {\em module-names} need not be).
 
 The compiler maps {\em module-names} to POSIX file names in an
 implementation dependent manner.  The file that contains the
-module cannot contain anything else.
+module cannot contain bodies or other modules.
 
 The {\em module-abbreviation} associated with a {\em module-name}
 may differ in different files.  Specifically, the {\em module-abbreviation}
@@ -8052,7 +8052,7 @@ However no imported module may have the
 
 The compiler maps {\em body-names} to POSIX file names in an
 implementation dependent manner.  The file that contains the
-body cannot contain anything else.
+body cannot contain modules or other bodies.
 
 A \key{body} is an extension of the module named in the first
 line of the {\em body-declaration}.
