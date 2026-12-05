@@ -166,7 +166,7 @@ L-LANGUAGE
 (Draft 1d)
 \\[0.5ex]
 Robert L. Walton\\
-December 3, 2026
+December 5, 2026
 
 \bigskip
 
@@ -7785,7 +7785,7 @@ The syntax of an out-of-line function declaration is:
 \hspace*{0.25in} \ttkey{out-of-line function}~
           \{ {\em prototype-result-list}~ \TT{=}~ \}\QMARK{} \\
 \hspace*{0.5in}{\em out-of-line-function-name}~
-	      {\em parenthesized-pattern-argument-list}\PLUS{}
+	      {\em parenthesized-pattern-argument-list}\STAR{}
 \\[0.5ex]
 \emkey{out-of-line-function-name} ::=
     {\em module-abbreviation}\QMARK{} {\em basic-name}
@@ -7833,8 +7833,36 @@ and their companions.
 \end{enumerate}
 \end{indpar}
 
-An out-of-line function can be called with a normal
-{\em function-call}\pagnote{FUNCTION-CALL}.
+An out-of-line function can only be called by a {\em call-expression}:
+
+\begin{indpar}
+\emkey{call-expression}\label{CALL-EXPRESSION} ::= \\
+\hspace*{0.25in}
+	\ttkey{call}~ {\em function-expression}~
+	     {\em parenthesized-call-argument-list}\STAR{}
+\\[0.5ex]
+\emkey{function-expression} ::=
+    {\em out-of-line-function-name} $|$ {\em reference-expression}
+\\[0.5ex]
+{\em reference-expression} ::= see \pagref{REFERENCE-EXPRESSION}
+\\[0.5ex]
+{\em parenthesized-call-argument-list} ::=
+    see \pagref{PARENTHESIZED-CALL-ARGUMENT-LIST}
+\begin{enumerate}
+\item
+Unline inline {\em function-calls}, a {\em call-expression} does not have
+to have \underline{any} argument lists.
+\item
+The {\em function-expression} that is a {\em reference-expression}
+must evaluate to
+a function-type value.\pagnote{FUNCTION-TYPE-DECLARATIONS}
+\item
+The {\em parenthesized-call-argument-list} and the function type's
+{\em parenthesized-pattern-argument-list} must match
+as if they were part of an inline {\em function-call}
+and inline {\em function-prototype}.
+\end{enumerate}
+\end{indpar}
 
 Unlike inline functions, an out-of-line function can
 be called from a statement for which only a {\tt *DEFERRED*} declaration
@@ -7844,7 +7872,7 @@ run-time error if the function is actually called at run-time.
 
 Like inline functions, a {\tt *DEFERRED*}
 non-foreign {\em out-of-line-function-declaration}
-can have only one companion.
+can have at most one companion.
 If\label{OUT-OF-LINE-EXTERNAL-COMPANION}
 a {\tt *DEFERRED*} non-foreign {\em out-of-line-function-declaration}
 is ex\-ternal,\pagnote{EXTERNAL-FUNCTION}
@@ -7874,7 +7902,7 @@ functions may be declared by:
 	\label{FUNCTION-TYPE-PROTOTYPE} ::= \\
 \hspace*{0.25in} \ttkey{function}~
         \{ {\em prototype-result-list}~ \TT{=} \}\QMARK{}~
-	\TT{()}~ {\em parenthesized-pattern-argument-list}\PLUS{}
+	\TT{()}~ {\em parenthesized-pattern-argument-list}\STAR{}
 \begin{enumerate}
 \item
 {\em Function-type-declarations} must be top level; they
@@ -7926,11 +7954,8 @@ by the {\em function-type-prototype} specified by the
 \item
 replacing the {\tt ()} by the {\em function-constant-name}
 \end{enumerate}
-However, a {\em function-constant-name} is not an
-{\em out-of-line-function-name} and cannot be used in a
-{\em function-call} to call the function.  Instead it is the
-{\em variable-name} of a {\tt co} variable
-that must be used in a {\em call-expression} to call the function.
+A {\em function-constant-name} is not an
+{\em out-of-line-function-name}.  See following text.
 \end{enumerate}
 \end{indpar}
 
@@ -7938,31 +7963,6 @@ that must be used in a {\em call-expression} to call the function.
 The {\em function-constant-name} is declared as a run-time {\tt co}
 variable of type named by the {\em function-type-name} with a
 value that is a run-time pointer to the declared out-of-line function.
-
-Functions accessed by function type values must be called by:
-\begin{indpar}
-\emkey{call-expression}\label{CALL-EXPRESSION} ::= \\
-\hspace*{0.25in}
-	\ttkey{call}~ {\em function-expression}~
-	     {\em parenthesized-call-argument-list}\PLUS{}
-\\[0.5ex]
-\emkey{function-expression} ::= {\em reference-expression}
-\\[0.5ex]
-{\em reference-expression} ::= see \pagref{REFERENCE-EXPRESSION}
-\\[0.5ex]
-{\em parenthesized-call-argument-list} ::=
-    see \pagref{PARENTHESIZED-CALL-ARGUMENT-LIST}
-\begin{enumerate}
-\item
-The {\em function-expression} must evaluate to
-a function-type value.
-\item
-The {\em parenthesized-call-argument-list} and the function type's
-{\em parenthesized-pattern-argument-list} must match
-as if they were part of an out-of-line {\em function-call}
-and {\em out-of-line-function-prototype}.
-\end{enumerate}
-\end{indpar}
 
 
 
