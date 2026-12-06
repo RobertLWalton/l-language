@@ -166,7 +166,7 @@ L-LANGUAGE
 (Draft 1d)
 \\[0.5ex]
 Robert L. Walton\\
-December 5, 2026
+December 6, 2026
 
 \bigskip
 
@@ -3200,6 +3200,12 @@ and assigns a variable name to it.
 of V.  The {\em initial-variable-declaration} of V must preceed the
 `{\tt next V}' declaration in this block.
 
+If a {\em next-variable-declaration} `{\tt next V}' is not inside
+\underline{any} block, there must also be an {\em initial-variable-declaration}
+of V in the same file not contained in any block.
+The {\em initial-variable-declaration} of V must preceed the
+`{\tt next V}' declaration in this file.
+
 A `{\tt next V}' expression that does not conform to this rule is
 a {\em reference-expression} and not a {\em variable-declaration}.
 
@@ -5392,11 +5398,23 @@ It may be set by {\tt *EXTERNAL*} and {\tt *PRIVATE*}
 beginning or during the {\em field-with-subfields-declaration}.
 
 There may be several {\em type-declarations}
-for the same defined type.
-One of these is the \key{root},
-or first, of the set of these
-{\em type-declarations}, and all the others are called
-\skey{expansion}s, and are in the scope\pagnote{SCOPE} of the root.
+for the same {\em defined-type-name}.
+Given two {\em type-declarations} of the same {\em defined-type-name},
+if one is the scope\pagnote{SCOPE} of the other it is said to be an
+\key{expansion} of the other.  The expansion relation on all
+{\em type-declarations} of the same {\em defined-type-name} is required
+to define a tree, else it is a compile error.
+In otherwords, if X is an expansion both Y and Z, then either Y is an
+expansion of Z or Z is an expansion of Y or it is a compile error.
+One of the {\em type-declarations} is therefore the \key{root} of the tree,
+and all others are in the scope of the root.
+
+Furthermore, any usage of a {\em defined-type-name}, either explicit, or
+implicit as part of the type of a pointer, must be within the scope
+of a declaration of the {\em defined-type-name} that is an extension of any
+other declaration of the {\em defined-type-name} whose scope contains
+the usage, else it is a compile error.
+
 At the beginning of each {\em type-declaration}
 the align/pack switch is set to align, and the external/private
 switch is set to private.  At the beginning of the root the
@@ -8257,47 +8275,36 @@ in a body), and must contain a {\em module-abbreviation}.
 This {\em module-abbreviation} must name the module containing
 the top-level {\em declaration}, except for
 companions of external deferred
-{\em out-of-line-function-declarations} (see below).
+{\em out-of-line-function-declarations}
+and extensions of {\em type-declarations}
+(see below).
 The scope of an external
 {\em declaration} is extended to include all modules and bodies that
 import, explicitly or implicitly\pagnote{IMPLICIT-IMPORTS},
 the module containing the {\em declaration}.
 
-A {\em initial-variable-declaration}
-is external if the {variable-name} declared begins with a
-{\em module-abbreviation}.
-
-A {\em next-variable-declaration}
-is external if the {variable-name} declared begins with a
-{\em module-abbreviation}.  However, the {\em next-variable-declaration}
-must be in the same module file as the {\em initial-variable-declaration}
-whose variable name it shares.
-
-A {\em type-declaration}, {\em pointer-type-declaration}, or
-{\em function-type-declaration}
+An {\em initial-variable-declaration}, {\em next-variable-declaration},
+{\em type-declaration}, {\em pointer-type-de\-clar\-ation},
+{\em function-type-declaration}, of {\em function-constant-declaration}
 \label{EXTERNAL-TYPE-NAME}
-is external if the {\em type-name}, {\em pointer-type-name},
-or {\em function-type-name}
+is external if the {\em varia\-ble-name},
+{\em type-name}, {\em pointer-type-name}, or {\em function-type-name},
+or {\em function-constant-name}
 declared begins with a
-{\em module-abbrev\-i\-a\-tion}, except that {\em type-declarations}
-or not external if they are expansions of a {\em type-declaration}
-appearing in another module.
+{\em module-abbrev\-i\-a\-tion}.  For these declarations external names
+do \underline{not} name the same variable or type as a non-external
+name with the same {\em basic-name} (i.e., only one of the two names
+has a {\em module-abbreviation}).  This means that writers of local code
+need not know all the external names imported to that code.
 
-A body may import two different definitions of a defined type,
-one from the module containing the root of the type, and one
-from the body's own module which is an expansion of the
-first definition.  The unexpanded definition is ignored and the
-expanded definition is used.
+
+
+TBD
 
 Components of a {\em type-declaration} (fields, subfields, labels)
 are external if they are compiled when their defined type's
 external/private switch\pagnote{EXTERNAL-PRIVATE-SWITCH} is set to external.
 The {\em field-type-names} of an external field must be external.
-
-A {\em function-constant-declaration}
-is external if the {\em function-constant-name}
-declared begins with a
-{\em module-abbrev\-i\-a\-tion}.
 
 A {\em function-declaration}
 or {\em out-of-line-function-declar\-a\-tion}
