@@ -5397,7 +5397,7 @@ It may be set by {\tt *EXTERNAL*} and {\tt *PRIVATE*}
 {\em subfield-declarations}, but is not otherwise changed at the
 beginning or during the {\em field-with-subfields-declaration}.
 
-There may be several {\em type-declarations}
+There may be several {\em type-declarations}\label{TYPE-DECLARATION-SCOPE-RULES}
 for the same {\em defined-type-name}.
 Given two {\em type-declarations} of the same {\em defined-type-name},
 if one is the scope\pagnote{SCOPE} of the other it is said to be an
@@ -8297,14 +8297,18 @@ name with the same {\em basic-name} (i.e., only one of the two names
 has a {\em module-abbreviation}).  This means that writers of local code
 need not know all the external names imported to that code.
 
+There are special rules for {\em type-declaration} scoping:
+see \pagref{TYPE-DECLARATION-SCOPE-RULES}.
 
+The scope of a {\em type-declaration} component (field, subfield, or label)
+is the same as the scope of its containing {\em type-declaration}, with one
+exception.  If the {\em type-declaration} is external and is in a module,
+and the declaration's
+external/private switch\pagnote{EXTERNAL-PRIVATE-SWITCH} was set to
+{\tt *PRIVATE*} when the component is declared, the scope of the component
+is restricted to the module and its bodies.
 
 TBD
-
-Components of a {\em type-declaration} (fields, subfields, labels)
-are external if they are compiled when their defined type's
-external/private switch\pagnote{EXTERNAL-PRIVATE-SWITCH} is set to external.
-The {\em field-type-names} of an external field must be external.
 
 A {\em function-declaration}
 or {\em out-of-line-function-declar\-a\-tion}
