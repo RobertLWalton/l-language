@@ -166,7 +166,7 @@ L-LANGUAGE
 (Draft 1d)
 \\[0.5ex]
 Robert L. Walton\\
-December 6, 2026
+December 7, 2026
 
 \bigskip
 
@@ -4759,25 +4759,24 @@ The syntax of {\em defer\-red-assignment-state\-ments} is:
 
 Each variable declared by a {\em initial-variable-declaration}
 of a {\em deferred-assignment-statement} must be declared identically,
-except for addition or subtraction of an {\em allocation-call},
+except for subtraction of an {\em allocation-call},
 as a {\em initial-variable-declaration} of an {\em assignment-statement}
 that is within the scope\pagnote{SCOPE} of the
-{\em deferred-assignment-statement}.  This {\em assignment-statement},
-known as the \key{companion} of the {\em initial-variable-declaration},
-computes the value of the
-declared variable, except in the case of a pointer variable whose value is
-set by an {\em allocation-call} in the {\em deferred-assignment-statement}.
-If a {\em deferred-assignment-statement} is in a module
-(\itemref{MODULE-AND-BODY-DECLARATIONS}), companions
-of its {\em initial-variable-declarations}
-must be in that module or its bodies.
-
-A pointer variable may have an {\em allocation-call} in either its
-{\em deferred-assignment-statement} or in its companion, but not
-both.
+{\em deferred-assign\-ment-statement}.  This {\em assignment-statement},
+known as the \key{companion} of the {\em initial-vari\-able-declaration},
+computes the value of the declared variable, or in the case
+of a pointer variable whose value is
+set by an {\em allocation-call} in the {\em deferred-assignment-statement},
+computes the target value of the pointer.  A companion cannot have
+an {\em allocation-call}.
 
 {\em Deferred-assignment-statements} and their companions must be
 top-level.
+If a {\em deferred-assignment-statement} is in a module
+(\itemref{MODULE-AND-BODY-DECLARATIONS}), companions
+of its {\em initial-variable-declarations}
+must be in that module or its bodies.  Otherwise companions must be in the
+same body as the {\em deferred-assignment-statement}.
 
 {\em Deferred-assignment-statement} variable initialization is the
 same as {\em block-assignment-state\-ment} variable initialization,
@@ -4789,17 +4788,15 @@ before companions compute their values will
 read zero.
 For pointers this will typically reference undefined memory which
 will cause a memory fault if accessed.
-For code following a companion the
+For code in the scope of a companion the
 variable qualifier will be changed to {\tt co}.
-This paragraph applies to pointer variables \underline{not} allocated by the
-{\em deferred-assignment-statement}.
 
 
 For pointers allocated by a {\em deferred-assignment-statement},
 the pointer will be made {\tt co},
 the pointer target value will be zeroed, and
 the pointer target will be given the {\tt ro} qualifier.
-For code following a companion the
+For code in the scope of a companion the
 pointer target qualifiers will be changed
 to the qualifiers of the pointer type.
 
