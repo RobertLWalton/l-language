@@ -6557,25 +6557,20 @@ statements to call {\tt F2}.  Given that a call is enabled,
 the situation where the statements of {\tt F2} are provided later
 is permitted.
 
-A function may have any number of {\tt *DEFERRED*} declarations and
-one companion non-{\tt *DEFERRED*} declaration.  These declarations
-must have identical prototypes, except:
-\label{COMPANION-DECLARATION}
-\begin{itemize}
-\item {\em Default-values} and {\em required-values} may appear
-only in the {\tt *DEFERRED*} declarations
-and be omitted in the companion, but not vice-versa.
-\item If {\em default-values} and {\em required-values} appear
-in several of the declarations,
-they must evaluate to the same {\em const} value.  They need not
-have the same {\em constant-expressions}, and note
-that the {\em constant-expressions} are each evaluated where
-their prototype is declared, and therefore are evaluated in
-different contexts.
-\end{itemize}
+A function may have any number of {\tt *DEFERRED*} declarations but
+may have at most one non-{\tt *DEFERRED*} declaration.  These declarations
+must have identical prototypes, except that
+{\em default-values} and {\em required-values} need not be syntactically
+identical, they only need to evaluate to the same {\tt const} values.
+Note that they evaluate in the contest of their containing declaration,
+which may be different for different declarations of the same inline function.
 
-A {\tt *DEFERRED*} \underline{inline} {\em function-declaration} may have at
-most one companion.
+If a call to an inline function X is inside the type declaration of an
+inline function Y, then the declaration of Y must be within the scope
+of some (possibly {\tt *DEFERRED*}) declaration of X.
+
+When a call to an inline function is expanded, the context of the expansion
+must include a non-{\tt *DEFERRED*} declaration of the function.
 
 The prototype of an inline {\em function-declaration} is visible
 to the {\em statements} of that same declaration, and therefore
