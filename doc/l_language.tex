@@ -166,7 +166,7 @@ L-LANGUAGE
 (Draft 1d)
 \\[0.5ex]
 Robert L. Walton\\
-December 7, 2026
+December 8, 2026
 
 \bigskip
 
@@ -6557,23 +6557,24 @@ statements to call {\tt F2}.  Given that a call is enabled,
 the situation where the statements of {\tt F2} are provided later
 is permitted.
 
-A function may have any number of {\tt *DEFERRED*} declarations but
-may have at most one non-{\tt *DEFERRED*} declaration.  These declarations
+A function may have any number of {\tt *DEFERRED*}
+declarations\label{INLINE-DEFERRED-FUNCTIONS} but
+may have at most one non-{\tt *DEFERRED*} declaration.  All these declarations
 must have identical prototypes, except that
 {\em default-values} and {\em required-values} need not be syntactically
-identical, they only need to evaluate to the same {\tt const} values.
-Note that they evaluate in the contest of their containing declaration,
+identical, they only need to evaluate to equal {\tt const} values.
+Note that they evaluate in the context of their containing declaration,
 which may be different for different declarations of the same inline function.
 
-If a call to an inline function X is inside the type declaration of an
-inline function Y, then the declaration of Y must be within the scope
+If a call to an inline function X is inside the {\em function-declaration}
+of an inline function Y, then the declaration of Y must be within the scope
 of some (possibly {\tt *DEFERRED*}) declaration of X.
 
 When a call to an inline function is expanded, the context of the expansion
 must include a non-{\tt *DEFERRED*} declaration of the function.
 
-The prototype of an inline {\em function-declaration} is visible
-to the {\em statements} of that same declaration, and therefore
+The {\em statements} of an inline {\em function-declaration} are within
+the scope of the prototype of that same declaration, and therefore
 an inline function can call itself without having any {\tt *DEFERRED*}
 declaration.
 
@@ -7281,6 +7282,10 @@ a {\em type-name},
 and {\tt Q\ldots\$\ldots} behaves as a qualifier.
 \end{enumerate}
 
+The rules regarding {\tt *DEFERRED*} {\em reference-function-declarations}
+and scope are identical to those for
+inline functions.\pagnote{INLINE-DEFERRED-FUNCTIONS}
+
 \subsubsection{Reference Call-Declaration Matching}
 \label{REFERENCE-CALL-DECLARATION-MATCHING}
 
@@ -7822,7 +7827,8 @@ The rules for inline {\em function-declarations} on
 \item
 {\tt macro} and required arguments are not allowed.
 \item
-Wild cards are not allowed.
+Wild cards are allowed only in pointer target types and pointer
+target qualifiers.
 \item Functions with {\em foreign-function-names} are called \key{foreign}
 and are {\tt *DEFERRED*} but have \underline{no} companions.
 Foreign functions are called using
