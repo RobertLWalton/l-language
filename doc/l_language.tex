@@ -7838,14 +7838,6 @@ Arguments and results of foreign C and C++ functions cannot
 have user defined types or user defined pointer types,
 but may have builtin pointer types ({\tt dp}, {\tt ap}, {\tt bsp}, etc.)
 pointing at builtin or user defined target types.
-\item
-The rules for inline `{\tt *DEFERRED*}'
-{\em function-declarations} and
-their companions on \pagref{COMPANION-DECLARATION}
-must be followed for
-{\tt *DEFERRED*} \underline{non-foreign}
-{\tt out-of-line-function-de\-clar\-ations}
-and their companions.
 \end{enumerate}
 \end{indpar}
 
@@ -7866,37 +7858,37 @@ An out-of-line function can only be called by a {\em call-expression}:
     see \pagref{PARENTHESIZED-CALL-ARGUMENT-LIST}
 \begin{enumerate}
 \item
-Unline inline {\em function-calls}, a {\em call-expression} does not have
+Unlike inline {\em function-calls}, a {\em call-expression} does not have
 to have \underline{any} argument lists.
 \item
-The {\em function-expression} that is a {\em reference-expression}
+A {\em function-expression} that is a {\em reference-expression}
 must evaluate to
 a function-type value.\pagnote{FUNCTION-TYPE-DECLARATIONS}
 \item
-The {\em parenthesized-call-argument-list} and the function type's
-{\em parenthesized-pattern-argument-list} must match
+The {\em parenthesized-call-argument-list} and the function's
+{\em parenthesized-pattern-ar\-gu\-ment-list} must match
 as if they were part of an inline {\em function-call}
 and inline {\em function-prototype}.
 \end{enumerate}
 \end{indpar}
 
-Unlike inline functions, an out-of-line function can
-be called from a statement for which only a {\tt *DEFERRED*} declaration
-of the out-of-line function is visible.  A missing companion
-declaration is not a compile-time error, but will be a
-run-time error if the function is actually called at run-time.
+An out-of-line function may have any number of {\tt *DEFERRED*}
+declarations but
+may have at most one non-{\tt *DEFERRED*} declaration.  All these declarations
+must have identical prototypes, except that
+{\em default-values} and {\em required-values} need not be syntactically
+identical, they only need to evaluate to equal {\tt const} values.
+Note that they evaluate in the context of their containing declaration,
+which may be different for different declarations of the same out-of-line
+function.
 
-Like inline functions, a {\tt *DEFERRED*}
-non-foreign {\em out-of-line-function-declaration}
-can have at most one companion.
-If\label{OUT-OF-LINE-EXTERNAL-COMPANION}
-a {\tt *DEFERRED*} non-foreign {\em out-of-line-function-declaration}
-is ex\-ternal,\pagnote{EXTERNAL-FUNCTION}
-its companion may be anywhere in the scope of the declaration,
-including in another module or another module's body that imports
-the declaration's module.
-This allows a module to call out-of-line functions defined by
-a companion in another module that imports the first module.
+A {\em call-expression} for an out-of-line function
+must be within the scope of at least one
+(possibly {\tt *DEFERRED*}) declaration of the function.
+
+Execution of a call to an out-of-line function will produce a run-time error
+unless a non-{\tt *DEFERRED*} declaration of the function has executed
+first (see Program Initialization\pagnote{PROGRAM-INITIALIZATION}).
 
 \subsubsection{Function Type Declarations}
 \label{FUNCTION-TYPE-DECLARATIONS}
