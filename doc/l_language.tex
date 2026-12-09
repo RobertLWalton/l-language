@@ -8281,7 +8281,9 @@ is external if the {\em varia\-ble-name},
 {\em type-name}, {\em pointer-type-name}, or {\em function-type-name},
 or {\em function-constant-name}
 declared begins with a
-{\em module-abbrev\-i\-a\-tion}.  For these declarations external names
+{\em module-abbrev\-i\-a\-tion}.  This {\em module-abbreviation} must
+name the module in which the declaration occurs.
+For these declarations external names
 do \underline{not} name the same variable or type as a non-external
 name with the same {\em basic-name} (i.e., only one of the two names
 has a {\em module-abbreviation}).  This means that writers of local code
@@ -8297,8 +8299,6 @@ and the declaration's
 external/private switch\pagnote{EXTERNAL-PRIVATE-SWITCH} was set to
 {\tt *PRIVATE*} when the component is declared, the scope of the component
 is restricted to the module and its bodies.
-
-TBD
 
 A {\em function-declaration}
 or {\em out-of-line-function-declar\-a\-tion}
@@ -8324,6 +8324,8 @@ and therefore these {\em declarations} can never be external.
 However, the prototype argument and result types of an external function
 or reference function
 must be external.
+
+TBD
 
 The companion of a deferred {\em declaration} must be in the same file as the
 deferred {\em declaration},
