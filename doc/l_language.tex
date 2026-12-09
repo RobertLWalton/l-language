@@ -166,7 +166,7 @@ L-LANGUAGE
 (Draft 1d)
 \\[0.5ex]
 Robert L. Walton\\
-December 8, 2026
+December 9, 2026
 
 \bigskip
 
@@ -4770,13 +4770,16 @@ set by an {\em allocation-call} in the {\em deferred-assignment-statement},
 computes the target value of the pointer.  A companion cannot have
 an {\em allocation-call}.
 
+It is a run-time error
+(during program initialization\pagnote{PROGRAM-INITIALIZATION})
+if a variable of a {\em deferred-assignment-statement}
+has no companion or has more than one.
+
 {\em Deferred-assignment-statements} and their companions must be
-top-level.
-If a {\em deferred-assignment-statement} is in a module
-(\itemref{MODULE-AND-BODY-DECLARATIONS}), companions
-of its {\em initial-variable-declarations}
-must be in that module or its bodies.  Otherwise companions must be in the
-same body as the {\em deferred-assignment-statement}.
+top-level.  Companions must be in the scope of their associated
+{\em deferred-assignment-statement}.  If the latter is external,
+its companions may be in any module or body that imports
+the module containing the {\em deferred-assignment-statement}.
 
 {\em Deferred-assignment-statement} variable initialization is the
 same as {\em block-assignment-state\-ment} variable initialization,
@@ -5406,11 +5409,18 @@ expansion of Z or Z is an expansion of Y or it is a compile error.
 One of the {\em type-declarations} is therefore the \key{root} of the tree,
 and all others are in the scope of the root.
 
-Furthermore, any usage of a {\em defined-type-name}, either explicit, or
+If the root is external (the {\em defined-type-name} begins with a
+{\em module-abbreviation} designating the module containing the root),
+its expansions may be in any module or body that imports the root's
+containing module.
+
+However, any usage of a {\em defined-type-name}, either explicit, or
 implicit as part of the type of a pointer, must be within the scope
 of a declaration of the {\em defined-type-name} that is an extension of any
 other declaration of the {\em defined-type-name} whose scope contains
-the usage, else it is a compile error.
+the usage, else it is a compile error.  That is, if a file imports
+two expansions that are on different branches of the tree, the type
+cannot be referenced in the file.
 
 At the beginning of each {\em type-declaration}
 the align/pack switch is set to align, and the external/private
