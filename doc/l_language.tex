@@ -166,7 +166,7 @@ L-LANGUAGE
 (Draft 1d)
 \\[0.5ex]
 Robert L. Walton\\
-December 9, 2026
+December 10, 2026
 
 \bigskip
 
@@ -6569,10 +6569,15 @@ is permitted.
 
 A function may have any number of {\tt *DEFERRED*}
 declarations\label{INLINE-DEFERRED-FUNCTIONS} but
-may have at most one non-{\tt *DEFERRED*} declaration.  All these declarations
-must have identical prototypes, except that
-{\em default-values} and {\em required-values} need not be syntactically
-identical, they only need to evaluate to equal {\tt const} values.
+may have at most one non-{\tt *DEFERRED*} declaration.
+All these declarations of
+an inline function \underline{must be in the same file} (this is not
+true of out-of-line functions).
+All these declarations
+must have identical prototypes, except that argument and result variable names
+in the prototypes may differ, and
+{\em default-values} and {\em required-values} only need
+to evaluate to equal {\tt const} values.
 Note that they evaluate in the context of their containing declaration,
 which may be different for different declarations of the same inline function.
 
@@ -7885,9 +7890,10 @@ and inline {\em function-prototype}.
 An out-of-line function may have any number of {\tt *DEFERRED*}
 declarations but
 may have at most one non-{\tt *DEFERRED*} declaration.  All these declarations
-must have identical prototypes, except that
-{\em default-values} and {\em required-values} need not be syntactically
-identical, they only need to evaluate to equal {\tt const} values.
+must have identical prototypes, except that argument and result variable names
+in the prototypes may differ, and
+{\em default-values} and {\em required-values} only need
+to evaluate to equal {\tt const} values.
 Note that they evaluate in the context of their containing declaration,
 which may be different for different declarations of the same out-of-line
 function.
