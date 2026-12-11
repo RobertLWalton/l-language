@@ -166,7 +166,7 @@ L-LANGUAGE
 (Draft 1d)
 \\[0.5ex]
 Robert L. Walton\\
-December 10, 2026
+December 11, 2026
 
 \bigskip
 
@@ -4757,12 +4757,14 @@ The syntax of {\em defer\-red-assignment-state\-ments} is:
     see \pagref{INITIAL-VARIABLE-DECLARATION}
 \end{indpar}
 
-Each variable declared by a {\em initial-variable-declaration}
+Each variable declared by an {\em initial-variable-declaration}
 of a {\em deferred-assignment-statement} must be declared identically,
 except for subtraction of an {\em allocation-call},
-as a {\em initial-variable-declaration} of an {\em assignment-statement}
+as an {\em initial-variable-declaration} of a
+non-defer\-red {\em assignment-statement}
 that is within the scope\pagnote{SCOPE} of the
-{\em deferred-assign\-ment-statement}.  This {\em assignment-statement},
+{\em deferred-assign\-ment-statement}.  This non-deferred
+{\em assignment-statement},
 known as the \key{companion} of the {\em initial-vari\-able-declaration},
 computes the value of the declared variable, or in the case
 of a pointer variable whose value is
@@ -4779,7 +4781,8 @@ has no companion or has more than one.
 top-level.  Companions must be in the scope of their associated
 {\em deferred-assignment-statement}.  If the latter is external,
 its companions may be in any module or body that imports
-the module containing the {\em deferred-assignment-statement}.
+the module containing the
+{\em deferred-assignment-statement}\label{EXTERNAL-COMPANIONS}.
 
 {\em Deferred-assignment-statement} variable initialization is the
 same as {\em block-assignment-state\-ment} variable initialization,
@@ -5412,11 +5415,11 @@ and all others are in the scope of the root.
 If the root is external (the {\em defined-type-name} begins with a
 {\em module-abbreviation} designating the module containing the root),
 its expansions may be in any module or body that imports the root's
-containing module.
+containing module.\label{EXTERNAL-TYPE-EXPANSIONS}
 
 However, any usage of a {\em defined-type-name}, either explicit, or
 implicit as part of the type of a pointer, must be within the scope
-of a declaration of the {\em defined-type-name} that is an extension of any
+of a declaration of the {\em defined-type-name} that is an expansion of any
 other declaration of the {\em defined-type-name} whose scope contains
 the usage, else it is a compile error.  That is, if a file imports
 two expansions that are on different branches of the tree, the type
@@ -7906,6 +7909,12 @@ Execution of a call to an out-of-line function will produce a run-time error
 unless a non-{\tt *DEFERRED*} declaration of the function has executed
 first (see Program Initialization\pagnote{PROGRAM-INITIALIZATION}).
 
+If the function is external (its name begins with a {\em module-abbreviation}),
+all its {\tt *DEFERRED*} declarations must be in the same module, the module M
+named by the {\em module-abbreviation}, but as long as there is at least
+one {\tt *DEFERRED*} declaration, the non-{\tt *DEFERRED*} declaration may
+in any module or body that imports M.\label{EXTERNAL-OUT-OF-LINE-FUNCTIONS}
+
 \subsubsection{Function Type Declarations}
 \label{FUNCTION-TYPE-DECLARATIONS}
 
@@ -8280,10 +8289,11 @@ These must be top-level declarations in a module (and \underline{not}
 in a body), and must contain a {\em module-abbreviation}.
 This {\em module-abbreviation} must name the module containing
 the top-level {\em declaration}, except for
-companions of external deferred
-{\em out-of-line-function-declarations}
-and extensions of {\em type-declarations}
-(see below).
+companions of external
+{\em deferred-assignment-statements}\pagnote{EXTERNAL-COMPANIONS},
+extensions of {\em type-declarations}\pagnote{EXTERNAL-TYPE-EXPANSIONS},
+and non-{\tt *DEFERRED*}
+{\em out-of-line-function-declarations}.\pagnote{EXTERNAL-OUT-OF-LINE-FUNCTIONS}
 The scope of an external
 {\em declaration} is extended to include all modules and bodies that
 import, explicitly or implicitly\pagnote{IMPLICIT-IMPORTS},
@@ -8316,10 +8326,10 @@ external/private switch\pagnote{EXTERNAL-PRIVATE-SWITCH} was set to
 {\tt *PRIVATE*} when the component is declared, the scope of the component
 is restricted to the module and its bodies.
 
-A {\em function-declaration}
+An (inline) {\em function-declaration}
 or {\em out-of-line-function-declar\-a\-tion}
 is external\label{EXTERNAL-FUNCTION}
-if the {\em prototype-pattern} in the {\em declaration}
+if the {\em proto\-type-pattern} in the {\em declaration}
 is immediately preceded by a {\em module-abbreviation}.
 
 A {\em reference-function-declaration} containing a
@@ -8340,54 +8350,6 @@ and therefore these {\em declarations} can never be external.
 However, the prototype argument and result types of an external function
 or reference function
 must be external.
-
-TBD
-
-The companion of a deferred {\em declaration} must be in the same file as the
-deferred {\em declaration},
-except that if the deferred {\em declaration} is in a module,
-its companion may be
-in a body of the module (but \underline{not} in modules or bodies that
-merely import the module).  If the deferred {\em declaration} is external
-and its companion is in a body of its module, files that import the
-module are within the scope of the deferred {\em declaration}
-but \underline{not} the scope of its companion.
-As an exception to the rules just stated,
-a deferred external {\em out-of-line-function-declaration}
-may have its companion
-anywhere within the scope of the original declaration.
-
-A {\em type-declaration} that ends with the {\tt ***}
-may have expansions anywhere within the scope of the
-{\em type-declaration}.
-
-If two different {\em declarations} of a {\em variable-name},
-{\em function-variable-name}, or {\em function-con\-stant-name}
-have overlapping
-scope, one of these must necessarily include the other,
-and the declaration with the smaller scope is said to
-`\key{hide}'\label{HIDE} the other declaration,
-unless one {\em declaration} is deferred and the other is its companion.
-It is a compile error if one of these declarations hides another.
-
-The same applies to declarations of {\em defined-type-names},
-{\em pointer-type-names}, and {\em function-type-names},
-except that hiding does not
-apply to {\em type-declarations} that expand previous
-{\em type-declarations}.
-
-All these names have the property that a name with a {\em module-abbreviation}
-is \underline{not} the same name as that name with the {\em module-abbreviation}
-dropped.  E.g., `{\tt mom X}' is not the same name as `{\tt X}' if
-{\tt mom} is a {\em module-abbreviation}.
-
-A {\em next-variable-declaration} is allowed
-within the scope of a previous declaration of its {\em variable-name},
-including a {\em next-variable-declaration} of this {\em variable-name},
-if it is not within a smaller block than the previous declaration.
-Note that {\em next-variable-declarations} can be implied
-in {\em block-assignment-statements}\pagnote{BLOCK-NEXT-PROMOTION}
-and {\em loop-assignment-statements}\pagnote{LOOP-NEXT-PROMOTION}.
 
 Function prototypes \underline{cannot} hide each other.  If the
 current context contains two function declarations whose prototypes
