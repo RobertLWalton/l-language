@@ -166,7 +166,7 @@ L-LANGUAGE
 (Draft 1d)
 \\[0.5ex]
 Robert L. Walton\\
-December 11, 2026
+December 12, 2026
 
 \bigskip
 
@@ -8351,16 +8351,16 @@ However, the prototype argument and result types of an external function
 or reference function
 must be external.
 
-Function prototypes \underline{cannot} hide each other.  If the
-current context contains two function declarations whose prototypes
-both match a call, the call is ambiguous and in error,
-even if the scope of one declaration is within
-the scope of the other.
-
 {\em Statement-labels} ({\em block-labels},
 {\em exit-labels}, and {\em loop-labels}), have as their scope
-the block in which they are defined.  It is a compile
-error if {\em statement-labels} hide each other.
+the block in which they are defined.
+
+In general a declaration cannot be within the scope of another declaration
+of the same name, unless the other declaration is {\tt *DEFERRED*}.
+This rule does not apply precisely to function declarations.
+Instead, if a function call
+is within the scope of two distinct function declarations,
+and both declarations match the call, the call is ambiguous and in error.
 
 When a {\em function-call} to an inline function is expanded,
 the context of the expansion is \underline{not} the current context but
