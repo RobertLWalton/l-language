@@ -6571,7 +6571,7 @@ the situation where the statements of {\tt F2} are provided later
 is permitted.
 
 A function may have any number of {\tt *DEFERRED*}
-declarations\label{INLINE-DEFERRED-FUNCTIONS} but
+declarations\label{DEFERRED-FUNCTIONS} but
 may have at most one non-{\tt *DEFERRED*} declaration.
 Two function declarations refer to the same function if and only if
 their {\em function-prototypes}, viewed as a list of lexemes and
@@ -6589,6 +6589,11 @@ and replace by their {\tt const} values.
 
 In addition, in order to refer to the same function, both function declarations
 must be top level, or both must be in the same smallest containing block.
+
+Note that in a function declaration {\em required-value} expressions are
+evaluated in the context of the declaration, whereas {\em default-value}
+expressions are evaluated in the context of the function call%
+\label{DEFAULT-CONTEXT}
 
 For inline functions with top level declarations, it is additionally required
 that both be in the same file (module or body).  (This is not required of
@@ -6998,7 +7003,8 @@ in the {\em pattern-argument-list}, the {\em default-values} corresponding
 to the omitted arguments are added to
 the end of the {\em call-argument-list}.
 The {\em default-values} are compiled in the context of the
-{\em function-declaration} and not the context of the {\em function-call}:
+{\em function-call} and \underline{not} the context of the
+{\em function-declaration}:
 see \pagref{DEFAULT-CONTEXT}.
 
 At this point the {\em pattern-argument-lists} in the prototype
@@ -7310,7 +7316,7 @@ and {\tt Q\ldots\$\ldots} behaves as a qualifier.
 
 The rules regarding {\tt *DEFERRED*} {\em reference-function-declarations}
 and scope are identical to those for
-inline functions.\pagnote{INLINE-DEFERRED-FUNCTIONS}
+inline functions.\pagnote{DEFERRED-FUNCTIONS}
 
 \subsubsection{Reference Call-Declaration Matching}
 \label{REFERENCE-CALL-DECLARATION-MATCHING}
@@ -7901,13 +7907,7 @@ and inline {\em function-prototype}.
 An out-of-line function may have any number of {\tt *DEFERRED*}
 declarations but
 may have at most one non-{\tt *DEFERRED*} declaration.  All these declarations
-must have identical prototypes, except that argument and result variable names
-in the prototypes may differ, and
-{\em default-values} and {\em required-values} only need
-to evaluate to equal {\tt const} values.
-Note that they evaluate in the context of their containing declaration,
-which may be different for different declarations of the same out-of-line
-function.
+must be identical in the sense define on page \pagref{DEFERRED-FUNCTIONS}.
 
 A {\em call-expression} for an out-of-line function
 must be within the scope of at least one
@@ -8374,10 +8374,9 @@ When a {\em function-call} to an inline function is expanded,
 the context of the expansion is \underline{not} the current context but
 is rather the context of the inline {\em function-declaration}
 that provided the {\em statements} executed by the call.
-Also the context in which any {\em default-value} expression
-provided by a {\em function-declaration} is compiled\label{DEFAULT-CONTEXT}
-is the \underline{not} the current context but
-is rather the context of that {\em function-declaration}.
+But the context in which any {\em default-value} expression
+provided by a {\em function-declaration} is compiled
+\underline{is the context of the expansion}.
 
 Similarly when a {\em reference-call} to a reference function is expanded,
 the context of the expansion is \underline{not} the current context but
