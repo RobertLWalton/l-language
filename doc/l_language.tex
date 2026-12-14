@@ -166,7 +166,7 @@ L-LANGUAGE
 (Draft 1d)
 \\[0.5ex]
 Robert L. Walton\\
-December 13, 2026
+December 14, 2026
 
 \bigskip
 
@@ -8365,8 +8365,9 @@ the block in which they are defined.
 
 In general a declaration cannot be within the scope of another declaration
 of the same name, unless the other declaration is {\tt *DEFERRED*}.
-This rule does not apply precisely to function declarations.
-Instead, if a function call
+This rule does not apply to
+defined type expansions\pagnote{EXTERNAL-TYPE-EXPANSIONS}
+and function declarations.  If a function call
 is within the scope of two distinct function declarations,
 and both declarations match the call, the call is ambiguous and in error.
 
@@ -8374,18 +8375,20 @@ When a {\em function-call} to an inline function is expanded,
 the context of the expansion is \underline{not} the current context but
 is rather the context of the inline {\em function-declaration}
 that provided the {\em statements} executed by the call.
-But the context in which any {\em default-value} expression
-provided by a {\em function-declaration} is compiled
-\underline{is the context of the expansion}.
 
 Similarly when a {\em reference-call} to a reference function is expanded,
 the context of the expansion is \underline{not} the current context but
 is rather the context of the {\em reference-function-declaration}
 that provided the {\em statements} executed by the call.
 
+However, in both these cases, and in calls to out-of-line functions,
+the context in which any {\em default-value} expression
+provided by a {\em function-declaration} is compiled is the
+\underline{expansion} \underline{context}.
+
 Code produced by inclusions during {\em statement} compilation
 is compiled in the context of the {\em statement} replaced by the
-code.  See Inclusions (\pagref{INCLUSIONS}).
+code.  See Inclusions\pagnote{INCLUSIONS}.
 
 An example is:
 \begin{indpar}\begin{verbatim}
