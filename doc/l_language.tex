@@ -8536,6 +8536,35 @@ The possible lifetimes are:
 \end{tabular}
 \end{indpar}
 
+The fundamental lifetime rule is:
+
+\key{Lifetime Rule}:\label{LIFETIME-RULE}
+If a pointer targetting memory value X is stored in
+memory value Y, the lifetime of X must include the lifetime of Y
+(in the sense that time intervals include each other).
+
+Note that a variable created by an {\em initial-variable-declaration} or
+{\em next-variable-declaration} is also a memory value.
+
+In the course of executing a statement may:
+\begin{itemize}
+\item Create a pointer and a variable containing the pointer.
+The variable, which is {\tt co}, is in the global stack or a local stack.
+\item
+Read a pointer from a variable (that is in the global stack or a local stack).
+\item
+Read a pointer from the target of another pointer that was read previously.
+\item
+Store a pointer into the target of another pointer that was read previously.
+\end{itemize}
+
+\underline{Non}-pointer values may also be read from and stored into
+targets of pointer,
+but as they are not relevant to the Lifetime Rule, we will ignore these
+operations.
+
+TBD
+
 A pointer value has a pointer type that may have a \key{lifetime qualifier}
 which tells something about the lifetimes of the target variables in the
 datum the pointer points at.  The possible lifetime qualifiers are:
