@@ -166,7 +166,7 @@ L-LANGUAGE
 (Draft 1d)
 \\[0.5ex]
 Robert L. Walton\\
-December 14, 2026
+December 17, 2026
 
 \bigskip
 
@@ -8454,52 +8454,85 @@ other than {\tt "my\_own\_module"}.
 \section{Lifetimes}
 \label{LIFETIMES}
 
-The \key{lifetime} of a variable, i.e., a piece of memory,
-is the time interval from the time that the variable
+A \key{memory value} is a contiguous block of memory.  Pointers target
+memory values.  A memory value may be allocated to global,
+heap, or local memory.
+
+The \key{lifetime} of a memory value
+is the time interval from the time that the memory value
 is allocated to the time that
-the variable is deallocated.  The compiler tracks lifetimes by assigning each
-variable a lifetime type and for variables in the local stack
+the memory value is deallocated.
+The compiler tracks lifetimes by assigning each
+memory value a lifetime type and for variables in the local stack
 a separate lifetime depth.
 
-The possible variable lifetimes are:
+The possible lifetimes are:
 \begin{indpar}[0.2in]
 \begin{tabular}{lp{5.0in}}
 \key{global} &
-	The variable is stored in the global stack\pagnote{GLOBAL-STACK}.
-	The variable lifetime starts when the variable is created
-	and stops when the program terminates.
+	The memory value is stored in the global stack\pagnote{GLOBAL-STACK}.
+	Its lifetime starts when the memory value is created
+	and ends when the program terminates.
 	\\[1ex]
 	&
-	Global variables are \underline{external} variables created by
-	a {\em initial-variable-declaration} or {\em next-variable-declaration}
-	of an {\em assignment-state\-ment}, or by an {\em allocation-call}
-	to the {\tt allocate} allocator function to set a {\tt *GLOBAL*}
-	pointer.
-
+	\underline{External} variables created by
+	an {\em initial-variable-declaration} or {\em next-variable-declaration}
+	are memory values in the global stack.
+	\\[1ex]
+	&
+	{\em Allocation-calls} creating a pointer with a {\tt *GLOBAL*} target
+	allocate a memory value to the global stack.  The memory value is
+	the target of the pointer.
+	The pointer itself may be stored in the global stack or in a local
+	stack.
 \\[1ex]
 \key{local} &
-	The variable is stored in the local stack\pagnote{LOCAL-STACK}.
-	The variable lifetime starts when the variable is created
-	and stops when the scope of the declaration creating the
-	variable ends.
+	The memory value is stored in a local stack\pagnote{LOCAL-STACK}.
+	Its lifetime starts when the memory value is created
+	and ends when the local stack ceases to exist.
 	\\[1ex]
 	&
-	Local variables are \underline{non}-external variables created by
-	a {\em initial-variable-declaration} or
+	Each file has a local stack to which memory values are allocated
+	during program initialization of the file (i.e., execution of
+	top level declarations in the file).  The local stack of a body
+	ceases to exist when initialization of the body finishes.  The
+	local stack of a module cease to exist when initialization of
+	\underline{all} the module's bodies finish.
+	\\[1ex]
+	&
+	Each block execution has its own local stack that ceases to exist
+	when the block execution finishes.
+	\\[1ex]
+	&
+	\underline{Non}-external variables created by
+	an {\em initial-variable-declaration} or
 	{\em next-variable-declaration}
-	of an {\em assignment-state\-ment},
-	or by a {\em prototype-result-variable-declaration}
-	during a function call,
-	or by an {\em allocation-call}
-	to the {\tt allocate} allocator function to set an undeclared pointer.
+	are memory values in the local stack of the smallest block execution
+	containing the variable declaration.
+	\\[1ex]
+	&
+	{\em Allocation-calls} creating a pointer with a
+	non-{\tt *GLOBAL*}, non-{\tt *HEAP*} target
+	allocate a memory value to the local stack of the smallest block
+	execution containing the {\em allocation-call}.  This memory
+	value is the target of the pointer.
+	The pointer itself is stored in the same local stack.
 \\[1ex]
 \key{heap} &
-	The variable is stored in the heap (i.e., garbage collectible memory).
+	The memory value is stored in the heap
+	(i.e., garbage collectible memory).
 	The variable lifetime starts when the variable is allocated
 	to the heap, and stops when the variable can no longer
         be referenced by following a chain of pointer values
-        the root of which is a global variable or is a local variable
-        with a lifetime that has not yet terminated.
+        the root of which is a stored in the global stack or in
+	a local stack that still exists.
+	\\[1ex]
+	&
+	{\em Allocation-calls} creating a pointer with a {\tt *HEAP*} target
+	allocate a memory value to the heap.  THe memory value is the target
+	of the pointer.
+	The pointer itself may be stored in the global stack or in a local
+	stack.
 \end{tabular}
 \end{indpar}
 
