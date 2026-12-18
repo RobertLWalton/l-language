@@ -166,7 +166,7 @@ L-LANGUAGE
 (Draft 1d)
 \\[0.5ex]
 Robert L. Walton\\
-December 17, 2026
+December 18, 2026
 
 \bigskip
 
@@ -8454,45 +8454,58 @@ other than {\tt "my\_own\_module"}.
 \section{Lifetimes}
 \label{LIFETIMES}
 
-A \key{memory value} is a contiguous block of memory.  Pointers target
-memory values.  A memory value may be allocated to global,
+A \key{memory block} is a contiguous block of memory.
+A memory block may be allocated to global,
 heap, or local memory.
 
-The \key{lifetime} of a memory value
-is the time interval from the time that the memory value
+The builtin {\tt ap}, {\tt av}, {\tt bsp}, and {\tt bsv} pointers
+target memory blocks.  The {\tt base} address in these pointers addresses
+the first byte of the targetted memory block.  The other parts of these
+pointers select a value or vector of values inside the memory block.
+{\tt dp} pointers are
+outside the discussion of lifetimes, and are generally used for communicating
+with foreign out-of-line functions.
+
+Variables in the global and local stacks are also considered to be memory
+blocks, though pointers cannot point at them.
+
+The \key{lifetime} of a memory block
+is the time interval from the time that the memory block
 is allocated to the time that
-the memory value is deallocated.
+the memory block is deallocated.
 The compiler tracks lifetimes by assigning each
-memory value a lifetime type and for variables in the local stack
+memory block a lifetime type and for memory blocks in the local stack
 a separate lifetime depth.
 
 The possible lifetimes are:
 \begin{indpar}[0.2in]
-\begin{tabular}{lp{5.0in}}
+\begin{tabular}{p{0.6in}p{5.0in}}
 \key{global} &
-	The memory value is stored in the global stack\pagnote{GLOBAL-STACK}.
-	Its lifetime starts when the memory value is created
+	The memory block is stored in the global stack\pagnote{GLOBAL-STACK}.
+	Its lifetime starts when the memory block is created
 	and ends when the program terminates.
 	\\[1ex]
 	&
 	\underline{External} variables created by
 	an {\em initial-variable-declaration} or {\em next-variable-declaration}
-	are memory values in the global stack.
+	are memory blocks in the global stack.
 	\\[1ex]
 	&
-	{\em Allocation-calls} creating a pointer with a {\tt *GLOBAL*} target
-	allocate a memory value to the global stack.  The memory value is
+	An {\em Allocation-call} creating a pointer with a {\tt *GLOBAL*} target
+	allocates a memory block to the global stack.  The memory block is
 	the target of the pointer.
-	The pointer itself may be stored in the global stack or in a local
-	stack.
+	The pointer itself is stored in a global stack or local
+	stack variable.
+\end{tabular}
 \\[1ex]
+\begin{tabular}{p{0.6in}p{5.0in}}
 \key{local} &
-	The memory value is stored in a local stack\pagnote{LOCAL-STACK}.
-	Its lifetime starts when the memory value is created
+	The memory block is stored in a local stack\pagnote{LOCAL-STACK}.
+	Its lifetime starts when the memory block is created
 	and ends when the local stack ceases to exist.
 	\\[1ex]
 	&
-	Each file has a local stack to which memory values are allocated
+	Each file has a local stack to which memory blocks are allocated
 	during program initialization of the file (i.e., execution of
 	top level declarations in the file).  The local stack of a body
 	ceases to exist when initialization of the body finishes.  The
@@ -8507,31 +8520,42 @@ The possible lifetimes are:
 	\underline{Non}-external variables created by
 	an {\em initial-variable-declaration} or
 	{\em next-variable-declaration}
-	are memory values in the local stack of the smallest block execution
-	containing the variable declaration.
+	are memory blocks in the local stack of the smallest block execution
+	containing the variable declaration, or, if there is no such
+	block execution (because the declaration is top level),
+	then in the local stack of the file containing the
+	variable declaration.
 	\\[1ex]
 	&
-	{\em Allocation-calls} creating a pointer with a
+	An {\em Allocation-call} creating a pointer with a
 	non-{\tt *GLOBAL*}, non-{\tt *HEAP*} target
-	allocate a memory value to the local stack of the smallest block
-	execution containing the {\em allocation-call}.  This memory
-	value is the target of the pointer.
-	The pointer itself is stored in the same local stack.
+	allocates a memory block to the local stack of the smallest block
+	execution containing the {\em allocation-call},
+	or, if there is no such
+	block execution (because the {\em allocation-call} is top level),
+	then to the local stack of the file containing the
+	{\em allocation-call}.
+	This memory block is the target of the pointer.
+	The pointer itself is stored as a variable value
+	in the same local stack.
+\end{tabular}
 \\[1ex]
+\begin{tabular}{p{0.6in}p{5.0in}}
 \key{heap} &
-	The memory value is stored in the heap
+	The memory block is stored in the heap
 	(i.e., garbage collectible memory).
-	The variable lifetime starts when the variable is allocated
-	to the heap, and stops when the variable can no longer
-        be referenced by following a chain of pointer values
-        the root of which is a stored in the global stack or in
+	The memory block lifetime starts when the memory block is allocated
+	to the heap, and stops when the memory block can no longer
+        be referenced by following a chain of pointers whose
+        root is stored in a variable stored in the global stack or in
 	a local stack that still exists.
 	\\[1ex]
 	&
-	{\em Allocation-calls} creating a pointer with a {\tt *HEAP*} target
-	allocate a memory value to the heap.  THe memory value is the target
+	An {\em Allocation-call} creating a pointer with a {\tt *HEAP*} target
+	allocates a memory block to the heap.  The memory block is the target
 	of the pointer.
-	The pointer itself may be stored in the global stack or in a local
+	The pointer itself may be stored as a variable value
+	in the global stack or in a local
 	stack.
 \end{tabular}
 \end{indpar}
@@ -8539,19 +8563,17 @@ The possible lifetimes are:
 The fundamental lifetime rule is:
 
 \key{Lifetime Rule}:\label{LIFETIME-RULE}
-If a pointer targetting memory value X is stored in
-memory value Y, the lifetime of X must include the lifetime of Y
+If a pointer targetting memory block X is stored in
+memory block Y, the lifetime of X must include the lifetime of Y
 (in the sense that time intervals include each other).
-
-Note that a variable created by an {\em initial-variable-declaration} or
-{\em next-variable-declaration} is also a memory value.
 
 In the course of executing a statement may:
 \begin{itemize}
 \item Create a pointer and a variable containing the pointer.
 The variable, which is {\tt co}, is in the global stack or a local stack.
 \item
-Read a pointer from a variable (that is in the global stack or a local stack).
+Read a pointer from a variable (that is, from the global stack
+or a local stack).
 \item
 Read a pointer from the target of another pointer that was read previously.
 \item
@@ -8559,7 +8581,7 @@ Store a pointer into the target of another pointer that was read previously.
 \end{itemize}
 
 \underline{Non}-pointer values may also be read from and stored into
-targets of pointer,
+the target of pointer, or into newly created variables,
 but as they are not relevant to the Lifetime Rule, we will ignore these
 operations.
 
