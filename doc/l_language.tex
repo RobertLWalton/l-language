@@ -97,6 +97,7 @@
 \newcommand{\TS}{\hspace*{0in}\tt}
 
 \newcommand{\key}[1]{{\rm \bfseries #1}}
+\newcommand{\ikey}[2]{{\bf \em #1}\index{#2}}
 \newcommand{\ttkey}[1]{{\tt \bfseries #1}}
 \newcommand{\emkey}[1]{{\em \bfseries #1}}
 \newcommand{\skey}[2]{{\rm \bfseries #1#2}}
@@ -166,7 +167,7 @@ L-LANGUAGE
 (Draft 1d)
 \\[0.5ex]
 Robert L. Walton\\
-December 18, 2026
+December 19, 2026
 
 \bigskip
 
@@ -1369,9 +1370,9 @@ lexeme that cannot be an {\em indent}, {\em line-break}, or
 {\em end-of-file}.
 
 Lexemes are organized into \skey{logical line}s.\footnote{
-L-Language logical lines and indented paragraphs are
+L-Language logical lines and blocks are
 layered system bracketed subexpression recognition pass
-logical lines and paragraphs.}
+logical lines and indented paragraphs.}
 A logical line
 begins immediately after an {\em indent} lexeme, and the
 \key{indent} of the logical line is the
@@ -8480,7 +8481,7 @@ a separate lifetime depth.
 The possible lifetimes are:
 \begin{indpar}[0.2in]
 \begin{tabular}{p{0.6in}p{5.0in}}
-\key{global} &
+\ikey{global}{lifetime} &
 	The memory block is stored in the global stack\pagnote{GLOBAL-STACK}.
 	Its lifetime starts when the memory block is created
 	and ends when the program terminates.
@@ -8567,6 +8568,44 @@ If a pointer targetting memory block X is stored in
 memory block Y, the lifetime of X must include the lifetime of Y
 (in the sense that time intervals include each other).
 
+
+The compiler assigns \key{lifetime labels} to variables and pointers
+in order to maintain the Lifetime Rule.  Labels are assigned to
+variables as they are created as following:
+\begin{indpar}[0.2in]
+\begin{tabular}{p{0.6in}p{5.0in}}
+\ikey{global}{lifetime label} &
+	The variable is allocated to the global stack.
+\end{tabular}
+\\[1ex]
+\begin{tabular}{p{0.6in}p{5.0in}}
+$D$ &
+	The variable is allocated to a local stack of depth $D$,
+	where $D$ is a non-negative integer.
+\end{tabular}
+\end{indpar}
+
+The depth of a local stack is defined to be the depth of the
+statements that create variables in the stack, and statement
+depth is defined as follows:
+\begin{itemize}
+\item The depth of a top level statement is $0$.
+\item The depth of the statements of a block is $D+1$ where $D$ is
+the depth of the statement that ends with the block.
+\end{itemize}
+An example of statement depth is:
+\begin{indpar}\begin{verbatim}
+int sum = 0                         // depth 0
+int i = 1                           // depth 0
+int result:                         // depth 0
+    next sum, next i = repeat:      // depth 1
+        next sum = sum + i          // depth 2
+        next i = i + 1              // depth 2
+        if i + 1 >= 4:              // depth 2
+            result = sum            // depth 3
+            break // terminate loop // depth 3
+\end{verbatim}\end{indpar}\label{DEPTH-EXAMPLE}
+
 In the course of executing a statement may:
 \begin{itemize}
 \item Create a pointer and a variable containing the pointer.
@@ -8583,7 +8622,34 @@ Store a pointer into the target of another pointer that was read previously.
 \underline{Non}-pointer values may also be read from and stored into
 the target of pointer, or into newly created variables,
 but as they are not relevant to the Lifetime Rule, we will ignore these
-operations.
+operations.  Non-pointer values include {\tt const} values and
+function constants.
+
+The compiler assigns lifetime labels to pointers when they are
+created or read.  A pointer's label is an estimate of where the
+target of the pointer is stored: e.g., local stack of depth $D$,
+global stack, heap, or any of these.  When pointers are created
+by {\em allocation-calls}, the labels assigned are as follows:
+\begin{indpar}[0.2in]
+\begin{tabular}{p{0.6in}p{5.0in}}
+\ikey{global}{pointer creation label} &
+	The pointer type has a {\tt *GLOBAL*} target type qualifier.
+\\
+\ikey{heap}{pointer creation label} &
+	The pointer type has a {\tt *HEAP*} target type qualifier.
+\\
+$D$ &
+	The pointer type has \underline{no} target type lifetime
+	qualfier.
+\end{tabular}
+\end{indpar}
+Note that pointers created by {\em allocation-calls}
+cannot have the {\tt *ANYWHERE*} target type lifetime qualifier.
+
+When a pointer is stored in a newly created variable by copying
+the pointer into the variable when the variable is created,
+the following rules must be obeyed:
+
 
 TBD
 
