@@ -8627,30 +8627,52 @@ function constants.
 
 The compiler assigns lifetime labels to pointers when they are
 created or read.  A pointer's label is an estimate of where the
-target of the pointer is stored: e.g., local stack of depth $D$,
-global stack, heap, or any of these.  When pointers are created
-by {\em allocation-calls}, the labels assigned are as follows:
+target of the pointer is stored as follows:
 \begin{indpar}[0.2in]
-\begin{tabular}{p{0.6in}p{5.0in}}
-\ikey{global}{pointer creation label} &
-	The pointer type has a {\tt *GLOBAL*} target type qualifier.
-\\
-\ikey{heap}{pointer creation label} &
-	The pointer type has a {\tt *HEAP*} target type qualifier.
-\\
+\begin{tabular}{p{0.8in}p{5.0in}}
+{\bf global} &
+	The pointer's target is stored in the global stack.
+\\[1ex]
+{\bf heap} &
+	The pointer's target is stored in the heap.
+\\[1ex]
 $D$ &
-	The pointer type has \underline{no} target type lifetime
-	qualfier.
+	The pointer's target is stored in a local stack
+	of depth $D$.
+\\[1ex]
+{\bf anywhere} &
+	The only thing known about the pointer's target
+	is that its lifetime is at least as long as
+	the lifetime of the memory block from which the
+	pointer was read.
 \end{tabular}
 \end{indpar}
-Note that pointers created by {\em allocation-calls}
-cannot have the {\tt *ANYWHERE*} target type lifetime qualifier.
-However, {\tt anywhere} is a valid pointer lifetime label assigned
-when the type of a pointer that is read
-has the {\tt *ANYWHERE*} target type qualifier.
 
-When a pointer is stored in a newly created variable by copying
-the pointer into the variable when the variable is created,
+When a pointer is read from a variable
+the pointer's lifetime label is assigned as follows:
+\begin{indpar}[0.2in]
+\begin{tabular}{p{0.8in}p{5.0in}}
+{\bf global} &
+	The variable type is a pointer type with the
+	{\tt *GLOBAL*} target type qualifier.
+\\[1ex]
+{\bf heap} &
+	The variable type is a pointer type with the
+	{\tt *HEAP*} target type qualifier.
+\\[1ex]
+{\bf anywhere} &
+	The variable type is a pointer type with the
+	{\tt *ANYWHERE*} target type qualifier.
+\\[1ex]
+$D$ &
+	The variable type is a pointer type with the
+	\underline{no} target type lifetime qualifier,
+	\underline{and} the variable lieftime qualifier is
+	$D$.
+\end{tabular}
+\end{indpar}
+
+When a pointer is stored in a newly created variable
 the pointer's lifetime label controls whether the copy is legal:
 \begin{indpar}[0.2in]
 \begin{tabular}{p{0.8in}p{5.0in}}
@@ -8681,6 +8703,25 @@ $D$ &
 	{\tt *ANYWHERE*} target type qualifier.
 \end{tabular}
 \end{indpar}
+
+When pointers are created
+by {\em allocation-calls}, the labels assigned are as follows:
+\begin{indpar}[0.2in]
+\begin{tabular}{p{0.6in}p{5.0in}}
+{\bf global} &
+	The pointer type has a {\tt *GLOBAL*} target type qualifier.
+\\
+{\bf heap} &
+	The pointer type has a {\tt *HEAP*} target type qualifier.
+\\
+$D$ &
+	The pointer type has \underline{no} target type lifetime
+	qualfier \underline{and} the {\em allocation-call} is in
+	a statement of depth $D$.
+\end{tabular}
+\end{indpar}
+Note that pointers created by {\em allocation-calls}
+cannot have the {\tt *ANYWHERE*} target type lifetime qualifier.
 
 
 TBD
