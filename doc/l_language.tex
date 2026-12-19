@@ -8645,10 +8645,42 @@ $D$ &
 \end{indpar}
 Note that pointers created by {\em allocation-calls}
 cannot have the {\tt *ANYWHERE*} target type lifetime qualifier.
+However, {\tt anywhere} is a valid pointer lifetime label assigned
+when the type of a pointer that is read
+has the {\tt *ANYWHERE*} target type qualifier.
 
 When a pointer is stored in a newly created variable by copying
 the pointer into the variable when the variable is created,
-the following rules must be obeyed:
+the pointer's lifetime label controls whether the copy is legal:
+\begin{indpar}[0.2in]
+\begin{tabular}{p{0.8in}p{5.0in}}
+{\bf pointer} & \\
+{\bf lifetime} & \\
+{\bf label} & {\bf legality rules}
+\\\hline
+{\bf global} &
+	The variable type must be a pointer type with either the
+	{\tt *GLOBAL*} or {\tt *ANYWHERE*} target type qualifier.
+\\[1ex]
+{\bf heap} &
+	The variable type must be a pointer type with either the
+	{\tt *HEAP*} or {\tt *ANYWHERE*} target type qualifier.
+\\[1ex]
+{\bf anywhere} &
+	The variable type must be a pointer type with the
+	{\tt *ANYWHERE*} target type qualifier.
+\\[1ex]
+$D$ &
+	The variable type must be a pointer type with the
+	\underline{no} target type lifetime qualifier,
+	\underline{and} the variable lieftime qualifier must
+	equal $D$.
+\\[1ex]
+    &
+	or, the variable type must be a pointer type with the
+	{\tt *ANYWHERE*} target type qualifier.
+\end{tabular}
+\end{indpar}
 
 
 TBD
