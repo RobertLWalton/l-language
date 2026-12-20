@@ -167,7 +167,7 @@ L-LANGUAGE
 (Draft 1d)
 \\[0.5ex]
 Robert L. Walton\\
-December 19, 2026
+December 20, 2026
 
 \bigskip
 
@@ -8649,60 +8649,51 @@ $D$ &
 \end{indpar}
 
 When a pointer is read from a variable
-the pointer's lifetime label is assigned as follows:
-\begin{indpar}[0.2in]
-\begin{tabular}{p{0.8in}p{5.0in}}
-{\bf global} &
-	The variable type is a pointer type with the
-	{\tt *GLOBAL*} target type qualifier.
-\\[1ex]
-{\bf heap} &
-	The variable type is a pointer type with the
-	{\tt *HEAP*} target type qualifier.
-\\[1ex]
-{\bf anywhere} &
-	The variable type is a pointer type with the
-	{\tt *ANYWHERE*} target type qualifier.
-\\[1ex]
-$D$ &
-	The variable type is a pointer type with the
-	\underline{no} target type lifetime qualifier,
-	\underline{and} the variable lieftime qualifier is
-	$D$.
-\end{tabular}
-\end{indpar}
-
-When a pointer is stored in a newly created variable
-the pointer's lifetime label controls whether the copy is legal:
-\begin{indpar}[0.2in]
-\begin{tabular}{p{0.8in}p{5.0in}}
-{\bf pointer} & \\
-{\bf lifetime} & \\
-{\bf label} & {\bf legality rules}
+the lifetime label assigned to a pointer depends upon
+\begin{center}
+the lifetime qualifier of the target type of the pointer's type, \\
+and the lifetime label of the variable
+\end{center}
+The lifetime labels assigned to the pointer are then as follows
+\begin{center}
+\begin{tabular}{l|l||l}
+\multicolumn{3}{c}{\bf Lifetime Label of Pointer Read From A Variable} \\[3ex]
+{\bf Target Type Qualifier} &	{\bf Variable Label} &	{\bf Pointer Label}
 \\\hline
-{\bf global} &
-	The variable type must be a pointer type with either the
-	{\tt *GLOBAL*} or {\tt *ANYWHERE*} target type qualifier.
-\\[1ex]
-{\bf heap} &
-	The variable type must be a pointer type with either the
-	{\tt *HEAP*} or {\tt *ANYWHERE*} target type qualifier.
-\\[1ex]
-{\bf anywhere} &
-	The variable type must be a pointer type with the
-	{\tt *ANYWHERE*} target type qualifier.
-\\[1ex]
-$D$ &
-	The variable type must be a pointer type with the
-	\underline{no} target type lifetime qualifier,
-	\underline{and} the variable lieftime qualifier must
-	equal $D$.
-\\[1ex]
-    &
-	or, the variable type must be a pointer type with the
-	{\tt *ANYWHERE*} target type qualifier.
+{\tt *GLOBAL*}		& --	& {\tt global} \\
+{\tt *HEAP*}		& --	& {\tt heap}   \\
+{\tt *ANYWHERE*}	& --	& {\tt anywhere}   \\
+(none)			& $D$	& $D$
 \end{tabular}
-\end{indpar}
+\\[2ex]
+where $D$ is a non-negative integer
+\end{center}
+
+Whether storing a pointer in a newly created variable is legal is
+dependent on:
+\begin{center}
+the lifetime label of the pointer, \\
+the lifetime qualifier of the target type of the pointer's type, \\
+and the lifetime label of the variable
+\end{center}
+Only the following cases are legal:
+\begin{center}
+\begin{tabular}{l|l|l}
+\multicolumn{3}{c}{\bf Legal Pointer Stores Into A Variable} \\[3ex]
+{\bf Pointer Label} &	{\bf Target Type Qualifier} &	{\bf Variable Label}
+\\\hline
+{\tt global}	& {\tt *GLOBAL*}	& -- \\
+{\tt global}	& {\tt *ANYWHERE*}	& -- \\
+{\tt heap}	& {\tt *HEAP*}		& -- \\
+{\tt heap}	& {\tt *ANYWHERE*}	& -- \\
+{\tt anywhere}	& {\tt *ANYWHERE*}	& $D$ \\
+$D$		& (none)		& $D$ \\
+$D$		& {\tt *ANYWHERE*}	& $D'$ with $D'\geq D$ \\
+\end{tabular}
+\\[2ex]
+where $D$ and $D'$ are non-negative integers
+\end{center}
+
 
 When pointers are created
 by {\em allocation-calls}, the labels assigned are as follows:
@@ -8722,6 +8713,24 @@ $D$ &
 \end{indpar}
 Note that pointers created by {\em allocation-calls}
 cannot have the {\tt *ANYWHERE*} target type lifetime qualifier.
+
+Reading a pointer $P$ from the target of another pointer $P'$
+assigns lifetime label $PL$ to $P$ according the lifetime qualifier
+$PTTQ$ of the target type of the type of $P$ and the lifetime
+qualifier $P'L$ of $P'$:
+\begin{indpar}[0.2in]
+\begin{tabular}{lll}
+\multicolumn{3}{c}{\bf Pointer Reads From A Target} \\
+$PL$ &	$PTTQ$ &	$P'L$
+\\\hline
+{\tt global}	& {\tt *GLOBAL*}	& -- \\
+{\tt global}	& (none)		& {\tt global} \\
+{\tt heap}	& {\tt *HEAP*}		& -- \\
+{\tt heap}	& (none)		& {\tt heap} \\
+{\tt anywhere}	& {\tt *ANYWHERE*}	& -- \\
+$D$		& (none)		& $D$ \\
+\end{tabular}
+\end{indpar}
 
 
 TBD
