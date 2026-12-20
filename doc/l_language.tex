@@ -8648,6 +8648,21 @@ $D$ &
 \end{tabular}
 \end{indpar}
 
+The compiler assigns lifetime labels to variables when they
+are allocated:
+\begin{indpar}[0.2in]
+\begin{tabular}{p{0.8in}p{5.0in}}
+{\bf global} &
+	The variable is allocated to the global stack (i.e., the
+	variable is external).
+\\[1ex]
+$D$ &
+	The variable is allocated to a local stack
+	of depth $D$ (i.e., the statement that creates the
+	variable has depth $D$).
+\end{tabular}
+\end{indpar}
+
 When a pointer is read from a variable
 the lifetime label assigned to a pointer depends upon
 \begin{center}
@@ -8660,17 +8675,29 @@ The lifetime labels assigned to the pointer are then as follows
 \multicolumn{3}{c}{\bf Lifetime Label of Pointer Read From A Variable} \\[3ex]
 {\bf Target Type Qualifier} &	{\bf Variable Label} &	{\bf Pointer Label}
 \\\hline
-{\tt *GLOBAL*}		& --	& {\tt global} \\
-{\tt *HEAP*}		& --	& {\tt heap}   \\
-{\tt *ANYWHERE*}	& --	& {\tt anywhere}   \\
+{\tt *GLOBAL*}		& --		& {\tt global} \\
+(none)			& {\tt global}	& {\tt global} \\
+{\tt *HEAP*}		& --		& {\tt heap}   \\
+{\tt *ANYWHERE*}	& --		& {\tt anywhere}   \\
 (none)			& $D$	& $D$
 \end{tabular}
 \\[2ex]
 where $D$ is a non-negative integer
 \end{center}
 
-Whether storing a pointer in a newly created variable is legal is
-dependent on:
+When a pointer is created by an {\em allocation-call} in a variable
+declaration, the lifetime label
+assigned to the pointer is the same as that assigned when the pointer
+is read from the variable into which the pointer is stored.
+For example, if there is no target type lifetime qualifier in the
+pointer type and
+the variable is in the global stack, the pointer will point into
+the global stack and be assigned the {\tt global} lifetime qualifier.
+However, {\em allocation-calls} cannot create pointers with
+{\tt *ANYWHERE*} qualifiers or {\tt anywhere} lifetime labels.
+
+Whether storing a pointer in a newly created variable is legal
+depends upon
 \begin{center}
 the lifetime label of the pointer, \\
 the lifetime qualifier of the target type of the pointer's type, \\
@@ -8684,6 +8711,7 @@ Only the following cases are legal:
 \\\hline
 {\tt global}	& {\tt *GLOBAL*}	& -- \\
 {\tt global}	& {\tt *ANYWHERE*}	& -- \\
+{\tt global}	& (none)		& {\tt global} \\
 {\tt heap}	& {\tt *HEAP*}		& -- \\
 {\tt heap}	& {\tt *ANYWHERE*}	& -- \\
 {\tt anywhere}	& {\tt *ANYWHERE*}	& $D$ \\
@@ -8694,25 +8722,6 @@ $D$		& {\tt *ANYWHERE*}	& $D'$ with $D'\geq D$ \\
 where $D$ and $D'$ are non-negative integers
 \end{center}
 
-
-When pointers are created
-by {\em allocation-calls}, the labels assigned are as follows:
-\begin{indpar}[0.2in]
-\begin{tabular}{p{0.6in}p{5.0in}}
-{\bf global} &
-	The pointer type has a {\tt *GLOBAL*} target type qualifier.
-\\
-{\bf heap} &
-	The pointer type has a {\tt *HEAP*} target type qualifier.
-\\
-$D$ &
-	The pointer type has \underline{no} target type lifetime
-	qualfier \underline{and} the {\em allocation-call} is in
-	a statement of depth $D$.
-\end{tabular}
-\end{indpar}
-Note that pointers created by {\em allocation-calls}
-cannot have the {\tt *ANYWHERE*} target type lifetime qualifier.
 
 Reading a pointer $P$ from the target of another pointer $P'$
 assigns lifetime label $PL$ to $P$ according the lifetime qualifier
