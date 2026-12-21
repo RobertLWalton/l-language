@@ -167,7 +167,7 @@ L-LANGUAGE
 (Draft 1d)
 \\[0.5ex]
 Robert L. Walton\\
-December 20, 2026
+December 21, 2026
 
 \bigskip
 
@@ -8723,164 +8723,51 @@ where $D$ and $D'$ are non-negative integers
 \end{center}
 
 
-Reading a pointer $P$ from the target of another pointer $P'$
-assigns lifetime label $PL$ to $P$ according the lifetime qualifier
-$PTTQ$ of the target type of the type of $P$ and the lifetime
-qualifier $P'L$ of $P'$:
-\begin{indpar}[0.2in]
-\begin{tabular}{lll}
-\multicolumn{3}{c}{\bf Pointer Reads From A Target} \\
-$PL$ &	$PTTQ$ &	$P'L$
+Reading a pointer from the target of another pointer is almost the
+same as reading a pointer from a variable.  The difference is that
+the lifetime label of the pointer to the target replaces the lifetime
+label of the variable.  We will define the target lifetime label to be
+equal to the lifetime label of the pointer to the target.
+\begin{center}
+\begin{tabular}{l|l||l}
+\multicolumn{3}{c}{\bf Lifetime Label of Pointer Read From A Target} \\[3ex]
+{\bf Target Type Qualifier} &	{\bf Target Label} &	{\bf Pointer Label}
 \\\hline
-{\tt global}	& {\tt *GLOBAL*}	& -- \\
-{\tt global}	& (none)		& {\tt global} \\
-{\tt heap}	& {\tt *HEAP*}		& -- \\
-{\tt heap}	& (none)		& {\tt heap} \\
-{\tt anywhere}	& {\tt *ANYWHERE*}	& -- \\
-$D$		& (none)		& $D$ \\
+{\tt *GLOBAL*}		& --		& {\tt global} \\
+(none)			& {\tt global}	& {\tt global} \\
+{\tt *HEAP*}		& --		& {\tt heap}   \\
+(none)			& {\tt heap}	& {\tt heap} \\
+{\tt *ANYWHERE*}	& --		& {\tt anywhere}   \\
+(none)			& $D$	& $D$
 \end{tabular}
-\end{indpar}
+\\[2ex]
+where $D$ is a non-negative integer
+\end{center}
+The other difference is that the target label can be {\tt heap},
+but this cannot be a variable label.
 
 
 TBD
-
-A pointer value has a pointer type that may have a \key{lifetime qualifier}
-which tells something about the lifetimes of the target variables in the
-datum the pointer points at.  The possible lifetime qualifiers are:
-
-\begin{indpar}[0.2in]
-\begin{tabular}{lp{4.5in}}
-\ttkey{*GLOBAL*}\label{*GLOBAL*}
-			& The target variables are in the global stack.
-\\[1ex]
-\ttkey{*HEAP*}\label{*HEAP*}
-			& The target variables are either in the heap
-			  or they are in the global stack.
-\\[1ex]
-		        & Note: allowing {\tt *HEAP*} pointers to point
-			  into the global stack requires the garbage
-			  collector to be able to distinguish global stack
-			  and heap addresses and treat them differently.
-\\[1ex]
-{\bf (undeclared)}\label{UNDECLARED}
-			& The pointer type has no lifetime qualifiers.
-                          There are two cases:
-\\[1ex]
-{\bf ~~~~(local)}	& The compiler knows that the target variables are
-                          in the local stack, and also knows the lexical
-			  depth of the statement that created the variables.
-\\[1ex]
-{\bf ~~~~(anywhere)}	& The compiler does \underline{not} know whether
-			  the target variables are in the global stack,
-			  the local stack, or the heap.  However, the
-			  compiler does know that the lifetime of the
-			  target variables contains the lifetime of the
-			  variable holding the pointer value.
+Only the following cases are legal:
+\begin{center}
+\begin{tabular}{l|l|l}
+\multicolumn{3}{c}{\bf Legal Pointer Stores Into A Target} \\[3ex]
+{\bf Pointer Label} &	{\bf Target Type Qualifier} &	{\bf Target Label}
+\\\hline
+{\tt global}	& {\tt *GLOBAL*}	& -- \\
+{\tt global}	& {\tt *ANYWHERE*}	& -- \\
+{\tt global}	& (none)		& {\tt global} \\
+{\tt heap}	& {\tt *HEAP*}		& -- \\
+{\tt heap}	& {\tt *ANYWHERE*}	& -- \\
+{\tt heap}	& (none)		& {\tt heap} \\
+{\tt anywhere}	& {\tt *ANYWHERE*}	& $D$ \\
+$D$		& (none)		& $D$ \\
+$D$		& {\tt *ANYWHERE*}	& $D'$ with $D'\geq D$ \\
 \end{tabular}
-\end{indpar}
+\\[2ex]
+where $D$ and $D'$ are non-negative integers
+\end{center}
 
-A pointer value whose type has the {\tt *GLOBAL*} lifetime qualifier
-is called a \key{global pointer}.
-A pointer value whose type has the {\tt *HEAP*} lifetime qualifier
-is called a \key{heap pointer}.
-A pointer value with undeclared pointer type that is known
-to point at target variables in the local stack is called a
-\key{local pointer}.
-A pointer value with undeclared pointer type that is not known to be
-a local pointer is called an \key{anywhere pointer}.
-
-Somewhat similarly for variables.
-A \key{pointer variable} is a variable storing a pointer.
-A variable whose type is a pointer type with
-the {\tt *GLOBAL*} lifetime qualifier
-is called a \key{global pointer variable}.
-A variable whose type is a pointer type with
-the {\tt *HEAP*} lifetime qualifier
-is called a \key{heap pointer variable}.
-A variable whose type is a pointer type with
-undeclared lifetime qualifier
-is called an \key{undeclared pointer variable}.
-
-We also divide variables into the following three classes:
-\begin{indpar}[0.2in]
-\begin{tabular}{lp{3.5in}}
-\key{target variables} &
-	The variable is located in the target datum of a pointer.
-\\[1ex]
-\key{local non-target variables} &
-	The variable is stored in the local stack
-	and is \underline{not} a target variable.
-\\[1ex]
-\key{global non-target variables} &
-	The variable is stored in the global stack
-	and is \underline{not} a target variable.
-\end{tabular}
-\end{indpar}
-
-The {\tt null} allocator function\pagnote{NULL} is special in that
-it can set a pointer of any lifetime type to a particular address
-that addresses a block of virtual memory that is inaccessible, and
-causes a memory fault when accessed.  A pointer allocated by {\tt null}
-is always a global, heap, or local pointer, depending on whether
-the pointer's type has a {\tt *GLOBAL*} or {\tt *HEAP*} qualifier
-or is undeclared, and is never an anywhere pointer.
-The lifetime assigned to target variables of a pointer allocated by {\tt null}
-is a convenient fiction, since such variables can never be referenced.
-
-The following rules prevent a pointer to a target with a given lifetime
-from being stored in a variable with a longer lifetime.
-The first of these rules govern global and heap pointers and
-pointer variables and are:
-\newcommand{\GlobalToHeap}{(L3)}
-\newcommand{\UndeclaredToGlobalOrHeap}{(L6)}
-\begin{indpar}[0.2in]
-\begin{tabular}{p{0.5in}p{5.0in}}
-\key{(L1)}	& A global pointer value
-                  can be stored in any global pointer variable.
-\end{tabular}
-
-\begin{tabular}{p{0.5in}p{5.0in}}
-\key{(L2)}	& A heap pointer value
-                  can be stored in any heap pointer variable.
-\end{tabular}
-
-\begin{tabular}{p{0.5in}p{5.0in}}
-\key{\GlobalToHeap}
-		& A global pointer value
-                  can be stored in any heap pointer variable.
-\\[1ex]
-		& Note: This requires the garbage collector to be able
-		  to distinguish global stack
-		  and heap addresses and treat them differently.
-\end{tabular}
-
-\begin{tabular}{p{0.5in}p{5.0in}}
-\key{(L4)}	& A value read from a global pointer variable is a
-		  global pointer.
-\end{tabular}
-
-\begin{tabular}{p{0.5in}p{5.0in}}
-\key{(L5)}	& A value read from a heap pointer variable is a
-		  heap pointer (has pointer type with {\tt *HEAP*}
-		  qualifier), even if in fact it points at the
-		  global stack.
-\end{tabular}
-
-\begin{tabular}{p{0.5in}p{5.0in}}
-\key{\UndeclaredToGlobalOrHeap}
-		& Undeclared pointer variables that are in the target
-                  of a global pointer are global pointer variables.
-\\[1ex]
-		& Undeclared pointer variables that are in the target
-                  of a heap pointer are heap pointer variables.
-\\[1ex]
-		& In other words, a lifetime qualifier of a pointer $P$
-		  is added to the type of any undeclared pointer variables
-		  in the target of $P$.
-\end{tabular}
-
-
-\end{indpar}
 
 An example is:
 \begin{indpar}\begin{verbatim}
@@ -8933,63 +8820,6 @@ ap *READ-WRITE* ap *GLOBAL* list element @@Z:
         last.next.@next = Z.@next
 \end{verbatim}\end{indpar}
 
-A local pointer is tagged automatically by the compiler with the
-lexical depth of the {\em statement} that created the pointer.  Top level
-{\em statements} have lexical depth 1.  {\em Statements} in a subblock
-of a top level {\em statement} have lexical depth 2, and so forth.
-Details, including how to handle inline function calls, are below.
-
-
-\begin{indpar}[0.2in]
-
-\begin{tabular}{p{0.5in}p{5.0in}}
-\key{(L7)}	& A pointer into the local stack
-		  created by an {\em allocation-call}
-		  in an {\em assignment-statement} of depth $D$
-		  is a local pointer of depth $D$.
-\end{tabular}
-
-\begin{tabular}{p{0.5in}p{5.0in}}
-\key{(L8)}	& A local pointer of depth $D$ may be stored in
-		  an undeclared local non-target pointer variable
-		  that is \underline{not} an {\tt out-of-line}
-		  function argument variable (it may be an inline
-		  function argument variable).  The compiler
-		  then annotates the pointer variable as holding a local
-		  pointer of depth $D$.
-\end{tabular}
-
-\begin{tabular}{p{0.5in}p{5.0in}}
-\key{(L9)}	& A pointer value read from an
-		  an undeclared non-target pointer variable
-		  that is annotated as holding a local pointer of depth $D$
-		  is a local pointer of depth $D$.
-\end{tabular}
-
-\begin{tabular}{p{0.5in}p{5.0in}}
-\key{(L10)}	& A local pointer of depth $D$ may be stored in
-		  an undeclared target pointer variable
-		  that is in the target of a
-		  local pointer of depth $D$.
-\end{tabular}
-
-\begin{tabular}{p{0.5in}p{5.0in}}
-\key{(L11)}	& A pointer value read from an
-		  an undeclared target pointer variable
-		  in the target of a local pointer of depth $D$
-		  is a local pointer of depth $D$.
-\end{tabular}
-
-\end{indpar}
-
-Note that local pointers cannot be stored in global non-target variables
-or in pointer variables in the target of a global or heap pointer.
-If a local non-target variable holds a local pointer $P$ of depth $D$,
-all the undeclared target pointer variables reachable by tracing
-undeclared target pointer variable values starting at $P$ necessarily hold
-local pointers of depth $D$.  So in a network of
-data completely connected by local pointers, all these local pointers
-have the same depth.
 
 An example is:
 \begin{indpar}\begin{verbatim}
@@ -9093,7 +8923,7 @@ must be anywhere pointers.  The rules are:
 		  in the target of an anywhere pointer
 		  is an anywhere pointer.
 \\[1ex]
-		& Note that because of \UndeclaredToGlobalOrHeap{}
+		& Note that because of TBD
 		  the pointer value may actually
 		  point at the global stack or the heap.
 \\[1ex]
