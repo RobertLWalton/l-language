@@ -8714,12 +8714,13 @@ Only the following cases are legal:
 {\tt global}	& (none)		& {\tt global} \\
 {\tt heap}	& {\tt *HEAP*}		& -- \\
 {\tt heap}	& {\tt *ANYWHERE*}	& -- \\
-{\tt anywhere}	& {\tt *ANYWHERE*}	& $D$ \\
-$D$		& (none)		& $D$ \\
-$D$		& {\tt *ANYWHERE*}	& $D'$ with $D'\geq D$ \\
+{\tt anywhere}	& {\tt *ANYWHERE*}	& $D_{max}$ \\
+$D_{max}$	& (none)		& $D_{max}$ \\
+$D\geq D_{max}$		& {\tt *ANYWHERE*}	& $D_{max}$
 \end{tabular}
 \\[2ex]
-where $D$ and $D'$ are non-negative integers
+where $D$ and $D_{max}$ are non-negative integers \\
+$D_{max}$ is the depth of the statement doing the store
 \end{center}
 
 
@@ -8760,12 +8761,13 @@ Only the following cases are legal:
 {\tt heap}	& {\tt *HEAP*}		& -- \\
 {\tt heap}	& {\tt *ANYWHERE*}	& -- \\
 {\tt heap}	& (none)		& {\tt heap} \\
-{\tt anywhere}	& {\tt *ANYWHERE*}	& $D$ \\
+{\tt anywhere}	& {\tt *ANYWHERE*}	& $D_{max}$ \\
 $D$		& (none)		& $D$ \\
-$D$		& {\tt *ANYWHERE*}	& $D'$ with $D'\geq D$ \\
+$D\geq D'$	& {\tt *ANYWHERE*}	& $D'$ \\
 \end{tabular}
 \\[2ex]
-where $D$ and $D'$ are non-negative integers
+where $D$ and $D'$ are non-negative integers \\
+$D_{max}$ is the depth of the statement doing the store
 \end{center}
 
 
