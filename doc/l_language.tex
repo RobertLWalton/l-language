@@ -8700,14 +8700,15 @@ Whether storing a pointer in a newly created variable is legal
 depends upon
 \begin{center}
 the lifetime label of the pointer, \\
-the lifetime qualifier of the target type of the pointer's type, \\
+the lifetime qualifier of the target type of the variable's pointer type, \\
 and the lifetime label of the variable
 \end{center}
 Only the following cases are legal:
 \begin{center}
 \begin{tabular}{l|l|l}
 \multicolumn{3}{c}{\bf Legal Pointer Stores Into A Variable} \\[3ex]
-{\bf Pointer Label} &	{\bf Target Type Qualifier} &	{\bf Variable Label}
+{\bf Pointer's}		&  {\bf Variable's Pointer Type's} &  {\bf Variable's}\\
+{\bf Lifetime Label} &	{\bf Target Type Qualifier} &	{\bf Lifetime Label}
 \\\hline
 {\tt global}	& {\tt *GLOBAL*}	& -- \\
 {\tt global}	& {\tt *ANYWHERE*}	& -- \\
@@ -8716,7 +8717,7 @@ Only the following cases are legal:
 {\tt heap}	& {\tt *ANYWHERE*}	& -- \\
 {\tt anywhere}	& {\tt *ANYWHERE*}	& $D_{max}$ \\
 $D_{max}$	& (none)		& $D_{max}$ \\
-$D\geq D_{max}$		& {\tt *ANYWHERE*}	& $D_{max}$
+$D\leq D_{max}$		& {\tt *ANYWHERE*}	& $D_{max}$
 \end{tabular}
 \\[2ex]
 where $D$ and $D_{max}$ are non-negative integers \\
@@ -8763,7 +8764,7 @@ Only the following cases are legal:
 {\tt heap}	& (none)		& {\tt heap} \\
 {\tt anywhere}	& {\tt *ANYWHERE*}	& $D_{max}$ \\
 $D$		& (none)		& $D$ \\
-$D\geq D'$	& {\tt *ANYWHERE*}	& $D'$ \\
+$D\leq D'$	& {\tt *ANYWHERE*}	& $D'$ \\
 \end{tabular}
 \\[2ex]
 where $D$ and $D'$ are non-negative integers \\
