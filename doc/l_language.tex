@@ -8666,14 +8666,15 @@ $D$ &
 When a pointer is read from a variable
 the lifetime label assigned to a pointer depends upon
 \begin{center}
-the lifetime qualifier of the target type of the pointer's type, \\
+the lifetime qualifier of the target type of the variable's pointer type, \\
 and the lifetime label of the variable
 \end{center}
 The lifetime labels assigned to the pointer are then as follows
 \begin{center}
 \begin{tabular}{l|l||l}
 \multicolumn{3}{c}{\bf Lifetime Label of Pointer Read From A Variable} \\[3ex]
-{\bf Target Type Qualifier} &	{\bf Variable Label} &	{\bf Pointer Label}
+{\bf Variable's Pointer Type's} & {\bf Variable's} &	{\bf Pointer's} \\
+{\bf Target Type Qualifier} &	{\bf Lifetime Label} &	{\bf Lifetime Label}
 \\\hline
 {\tt *GLOBAL*}		& --		& {\tt global} \\
 (none)			& {\tt global}	& {\tt global} \\
@@ -8690,7 +8691,7 @@ declaration, the lifetime label
 assigned to the pointer is the same as that assigned when the pointer
 is read from the variable into which the pointer is stored.
 For example, if there is no target type lifetime qualifier in the
-pointer type and
+variable's pointer type and
 the variable is in the global stack, the pointer will point into
 the global stack and be assigned the {\tt global} lifetime qualifier.
 However, {\em allocation-calls} cannot create pointers with
@@ -8729,11 +8730,12 @@ Reading a pointer from the target of another pointer is almost the
 same as reading a pointer from a variable.  The difference is that
 the lifetime label of the pointer to the target replaces the lifetime
 label of the variable.  We will define the target lifetime label to be
-equal to the lifetime label of the pointer to the target.
+the lifetime label of the pointer to the target.
 \begin{center}
 \begin{tabular}{l|l||l}
 \multicolumn{3}{c}{\bf Lifetime Label of Pointer Read From A Target} \\[3ex]
-{\bf Target Type Qualifier} &	{\bf Target Label} &	{\bf Pointer Label}
+{\bf Target's Pointer Type's} &	{\bf Target's } &	{\bf Pointer's } \\
+{\bf Target Type Qualifier} &	{\bf Lifetime Label} &	{\bf Lifetime Label}
 \\\hline
 {\tt *GLOBAL*}		& --		& {\tt global} \\
 (none)			& {\tt global}	& {\tt global} \\
@@ -8745,16 +8747,17 @@ equal to the lifetime label of the pointer to the target.
 \\[2ex]
 where $D$ is a non-negative integer
 \end{center}
-The other difference is that the target label can be {\tt heap},
-but this cannot be a variable label.
+The other difference is that the target's lifetime label can be {\tt heap},
+but this cannot be a variable lifetime label.
 
-
-TBD
+Similarly storing a pointer into the target of another pointer is almost
+the same as storing a pointer into a variable.
 Only the following cases are legal:
 \begin{center}
 \begin{tabular}{l|l|l}
 \multicolumn{3}{c}{\bf Legal Pointer Stores Into A Target} \\[3ex]
-{\bf Pointer Label} &	{\bf Target Type Qualifier} &	{\bf Target Label}
+{\bf Pointer's} &	{\bf Target's Pointer Type's} &	{\bf Target's} \\
+{\bf Lifetime Label} & {\bf Target Type Qualifier} &	{\bf Lifetime Label}
 \\\hline
 {\tt global}	& {\tt *GLOBAL*}	& -- \\
 {\tt global}	& {\tt *ANYWHERE*}	& -- \\
@@ -8770,6 +8773,28 @@ $D\leq D'$	& {\tt *ANYWHERE*}	& $D'$ \\
 where $D$ and $D'$ are non-negative integers \\
 $D_{max}$ is the depth of the statement doing the store
 \end{center}
+
+Here the differences between storing to a variable and storing to a target
+are that the target lifetime qualifier can be {\tt heap} and line where
+the target's pointer type's target type qualifier is {\tt *ANYWHERE}
+and the pointer's lifetime label is an integer equal to or less than
+the target's lifetime qualifier.
+
+When a pointer is stored in a variable or target, the pointer's type
+and the variable's or target's type must match, except for the following:
+\begin{itemize}
+\item The lifetime qualifier's of the types' targets need not match,
+as long as the store is legal as defined above.
+\item The access qualifier's of the type's targets need not match
+as long as the pointer's access qualifiers allow reading if the
+variable's or target's qualifiers allow reading, and the pointer's
+access qualifiers allow writing if the variable's or target's qualifiers
+allow writing.
+\end{itemize}
+Note that a store operation never changes the type of the variable or
+target stored into.  Also, when storing to a variable it is the
+variable's declared type that is used, and not that type modified
+with {\tt *INIT*}s.
 
 
 An example is:
