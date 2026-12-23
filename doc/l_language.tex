@@ -167,7 +167,7 @@ L-LANGUAGE
 (Draft 1d)
 \\[0.5ex]
 Robert L. Walton\\
-December 21, 2026
+December 23, 2026
 
 \bigskip
 
@@ -8564,13 +8564,44 @@ The possible lifetimes are:
 The fundamental lifetime rule is:
 
 \key{Lifetime Rule}:\label{LIFETIME-RULE}
+{\em
 If a pointer targetting memory block X is stored in
 memory block Y, the lifetime of X must include the lifetime of Y
 (in the sense that time intervals include each other).
+}
 
 
-The compiler assigns \key{lifetime labels} to variables and pointers
-in order to maintain the Lifetime Rule.  Labels are assigned to
+The compiler assigns \key{lifetime labels} to pointers
+in order to maintain the Lifetime Rule.  Possible lifetime 
+labels are:
+\begin{indpar}[0.2in]
+\begin{tabular}{p{0.8in}p{5.0in}}
+\ikey{global}{lifetime label} &
+	The pointer points at a memory block in the global stack.
+\end{tabular}
+\\[1ex]
+\begin{tabular}{p{0.8in}p{5.0in}}
+\ikey{heap}{lifetime label} &
+	The pointer points at a memory block in the heap.
+\end{tabular}
+\\[1ex]
+\begin{tabular}{p{0.8in}p{5.0in}}
+$D$ &
+	The pointer points at a memory block in a local stack of depth $D$,
+	where $D$ is a non-negative integer.
+\end{tabular}
+\\[1ex]
+\begin{tabular}{p{0.8in}p{5.0in}}
+\ikey{anywhere}{lifetime label} &
+	The pointer points at a memory block whose lifetime, viewed as
+	a time interval, includes the lifetime of the memory block
+	containing the pointer.
+\end{tabular}
+\end{indpar}
+
+TBD
+
+Labels are assigned to
 variables as they are created as following:
 \begin{indpar}[0.2in]
 \begin{tabular}{p{0.6in}p{5.0in}}
