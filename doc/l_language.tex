@@ -8592,10 +8592,11 @@ $D$ &
 \end{tabular}
 \\[1ex]
 \begin{tabular}{p{0.8in}p{5.0in}}
-\ikey{anywhere}{lifetime label} &
-	The pointer points at a memory block whose lifetime, viewed as
-	a time interval, includes the lifetime of the memory block
-	containing the pointer.
+\ikey{$\leq D$}{lifetime label} &
+	The pointer points at a memory block in a local stack of
+	depth $D'\leq D$, or at a memory block in the global stack,
+	or at a memory block in the heap, where $D'$ and $D$ are non-negative
+	integers.
 \end{tabular}
 \end{indpar}
 
@@ -8771,9 +8772,11 @@ the lifetime label of the pointer to the target.
 {\tt *GLOBAL*}		& --		& {\tt global} \\
 (none)			& {\tt global}	& {\tt global} \\
 {\tt *HEAP*}		& --		& {\tt heap}   \\
-(none)			& {\tt heap}	& {\tt heap} \\
-{\tt *ANYWHERE*}	& --		& {\tt anywhere}   \\
-(none)			& $D$	& $D$
+(none)			& {\tt heap}	& {\tt heap}   \\
+{\tt *ANYWHERE*}	& $D$		& $\leq D$     \\
+{\tt *ANYWHERE*}	& $\leq D$	& $\leq D$     \\
+(none)			& $D$		& $D$          \\
+(none)			& $\leq D$	& $\leq D$     \\
 \end{tabular}
 \\[2ex]
 where $D$ is a non-negative integer
@@ -8796,13 +8799,11 @@ Only the following cases are legal:
 {\tt heap}	& {\tt *HEAP*}		& -- \\
 {\tt heap}	& {\tt *ANYWHERE*}	& -- \\
 {\tt heap}	& (none)		& {\tt heap} \\
-{\tt anywhere}	& {\tt *ANYWHERE*}	& $D_{max}$ \\
+$\leq D$	& {\tt *ANYWHERE*}	& $D'$ with $D'\geq D$ \\
 $D$		& (none)		& $D$ \\
-$D\leq D'$	& {\tt *ANYWHERE*}	& $D'$ \\
 \end{tabular}
 \\[2ex]
-where $D$ and $D'$ are non-negative integers \\
-$D_{max}$ is the depth of the statement doing the store
+where $D$ and $D'$ are non-negative integers
 \end{center}
 
 Here the differences between storing to a variable and storing to a target
