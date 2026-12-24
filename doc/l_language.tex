@@ -8681,17 +8681,22 @@ may be stored a variable that has {\tt *GLOBAL*}
 as its lifetime qualifier.
 \end{itemize}
 
-TBD
-
 If one of several pointers may be stored in a variable, the lifetime level
-assigned to the variable is the most restrictive level that is not
-more restrictive than any of the pointer's lifetime levels.  The
-`more restrictive' relation is defined as:
+assigned to the variable is the following function of the set of
+lifetime levels of these pointers:
 \begin{itemize}
-\item $D$ is more restrictive than $\leq D$.
-\item $\leq D$ is more restrictive than $\leq D'$ if $D<D'$.
-\item {\tt global} is more restrictive than {\tt heap}.
+\item If all the lifetime levels are equal, the lifetime level they are
+equal to becomes the lifetime level of the variable.
+\item Otherwise, if some of the lifetime levels have the form $D$ or $\leq D$,
+and $D_{max}$ is the maximum $D$ value in any of these, then the variable
+is assigned the lifetime level $\leq D_{max}$.
+\item Otherwise the lifetime level assigned is {\tt heap} (as the set
+must contain both {\tt heap} and {\tt global}).
 \end{itemize}
+
+An example is:
+
+TBD
 
 
 In the course of executing a statement may:
