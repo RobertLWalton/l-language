@@ -167,7 +167,7 @@ L-LANGUAGE
 (Draft 1d)
 \\[0.5ex]
 Robert L. Walton\\
-December 23, 2026
+December 24, 2026
 
 \bigskip
 
@@ -8600,23 +8600,6 @@ $D$ &
 \end{tabular}
 \end{indpar}
 
-TBD
-
-Labels are assigned to
-variables as they are created as following:
-\begin{indpar}[0.2in]
-\begin{tabular}{p{0.6in}p{5.0in}}
-\ikey{global}{lifetime label} &
-	The variable is allocated to the global stack.
-\end{tabular}
-\\[1ex]
-\begin{tabular}{p{0.6in}p{5.0in}}
-$D$ &
-	The variable is allocated to a local stack of depth $D$,
-	where $D$ is a non-negative integer.
-\end{tabular}
-\end{indpar}
-
 The depth of a local stack is defined to be the depth of the
 statements that create variables in the stack, and statement
 depth is defined as follows:
@@ -8637,6 +8620,58 @@ int result:                         // depth 0
             result = sum            // depth 3
             break // terminate loop // depth 3
 \end{verbatim}\end{indpar}\label{DEPTH-EXAMPLE}
+
+As variables are {\tt co}, a variable is set when it is created.
+Also, if the variable is not external, the local stack containing
+has as its depth the depth of the statement creating the variable.
+This is the depth of the variable.
+
+If the variable contains a pointer, the lifetime label of the
+pointer is assigned to the variable.  This lifetime label is the
+same as the depth of the variable \underline{if} the pointer is
+created by an {\em allocate-call} in the {\em variable-declaration}
+that created the pointer, and the pointer's type has \underline{no}
+lifetime qualifier (e.g., does not have a {\tt *GLOBAL*}
+qualifier).  In there cases, the variable's lifetime level
+may \underline{not} be the same as the depth of the variable.
+
+A simple example is:
+\begin{indpar}\begin{verbatim}
+int *READ-WRITE* @x @= allocate
+    // @x has lifetime level D=0 and depth 0
+do:
+    int *READ-WRITE* @y = @x
+        // @y has lifetime level D=0 and depth 1
+\end{verbatim}\end{indpar}
+
+External variables are allocated to the global stack and do not have
+a depth (or you may think of them in some situations as having depth -1).
+
+The following are some rules relating variable depth and variable
+lifetime levels:
+\begin{itemize}
+\item A pointer with lifetime level $D$ or $\leq D$ may \underline{not}
+be stored in a variable of depth $D'<D$ (else the pointer target would be
+in a local stack that ceased to exist before the local stack containing
+the variable ceased to exist).
+\item \underline{Only} pointers with lifetimes {\tt global}
+or {\tt heap} may be stored in external variables.
+(External variables exist until the program terminates, whereas
+local stacks cease to exist before the program terminates.)
+\end{itemize}
+
+If one of several pointers may be stored in a variable, the lifetime level
+assigned to the variable is the most restrictive level that is not
+more restrictive than any of the pointer's lifetime levels.  The
+`more restrictive' relation is defined as:
+\begin{itemize}
+\item $D$ is more restrictive than $\leq D$.
+\item $\leq D$ is more restrictive than $\leq D'$ if $D<D'$.
+\item {\tt global} is more restrictive than {\tt heap}.
+\end{itemize}
+
+
+TBD
 
 In the course of executing a statement may:
 \begin{itemize}
@@ -8744,6 +8779,7 @@ Only the following cases are legal:
 {\bf Lifetime Label} &	{\bf Target Type Qualifier} &	{\bf Lifetime Label}
 \\\hline
 {\tt global}	& {\tt *GLOBAL*}	& -- \\
+{\tt global}	& {\tt *HEAP*}		& -- \\
 {\tt global}	& {\tt *ANYWHERE*}	& -- \\
 {\tt global}	& (none)		& {\tt global} \\
 {\tt heap}	& {\tt *HEAP*}		& -- \\
