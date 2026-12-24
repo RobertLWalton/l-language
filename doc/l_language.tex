@@ -8622,17 +8622,17 @@ int result:                         // depth 0
 \end{verbatim}\end{indpar}\label{DEPTH-EXAMPLE}
 
 As variables are {\tt co}, a variable is set when it is created.
-Also, if the variable is not external, the local stack containing
-has as its depth the depth of the statement creating the variable.
+Also, if the variable is \underline{not} external, the local stack containing
+the variable has as its depth the depth of the statement creating the variable.
 This is the depth of the variable.
 
 If the variable contains a pointer, the lifetime label of the
 pointer is assigned to the variable.  This lifetime label is the
 same as the depth of the variable \underline{if} the pointer is
 created by an {\em allocate-call} in the {\em variable-declaration}
-that created the pointer, and the pointer's type has \underline{no}
+that created the pointer, and the variable's type has \underline{no}
 lifetime qualifier (e.g., does not have a {\tt *GLOBAL*}
-qualifier).  In there cases, the variable's lifetime level
+qualifier).  In other cases, the variable's lifetime level
 may \underline{not} be the same as the depth of the variable.
 
 A simple example is:
@@ -8647,18 +8647,41 @@ do:
 External variables are allocated to the global stack and do not have
 a depth (or you may think of them in some situations as having depth -1).
 
-The following are some rules relating variable depth and variable
-lifetime levels:
+When a pointer is stored in a variable, the type of the variable is
+\underline{not} changed.  This type must be a pointer type.
+A pointer type begins with a 
+{\em pointer-type-name} optionally followed by {\em qualifiers}
+and then a {\em pointer-target-type}
+(see {\em initial-variable-declaration}, \pagref{INITIAL-VARIABLE-DECLARATION}).
+Any lifetime qualifier among these {\em qualifiers} becomes the
+lifetime qualifier of the pointer type and of the variable.
+For example:
+\begin{indpar}\begin{verbatim}
+ap *GLOBAL* ap *HEAP* @@x = ...
+    // The lifetime qualifier of @@x is *GLOBAL*
+    // and the lifetime qualifier of @x is *HEAP*.
+\end{verbatim}\end{indpar}
+
+The following are rules relating variable depth, variable lifetime
+qualifier, and variable lifetime level:
 \begin{itemize}
 \item A pointer with lifetime level $D$ or $\leq D$ may \underline{not}
-be stored in a variable of depth $D'<D$ (else the pointer target would be
+be stored in a variable of depth $D'<D$ (else the pointer target might be
 in a local stack that ceased to exist before the local stack containing
 the variable ceased to exist).
 \item \underline{Only} pointers with lifetimes {\tt global}
 or {\tt heap} may be stored in external variables.
 (External variables exist until the program terminates, whereas
 local stacks cease to exist before the program terminates.)
+\item \underline{Only} pointers with lifetimes {\tt global}
+or {\tt heap} may be stored a variable that has {\tt *HEAP*}
+as its lifetime qualifier.
+\item \underline{Only} pointers with lifetime {\tt global}
+may be stored a variable that has {\tt *GLOBAL*}
+as its lifetime qualifier.
 \end{itemize}
+
+TBD
 
 If one of several pointers may be stored in a variable, the lifetime level
 assigned to the variable is the most restrictive level that is not
@@ -8670,8 +8693,6 @@ more restrictive than any of the pointer's lifetime levels.  The
 \item {\tt global} is more restrictive than {\tt heap}.
 \end{itemize}
 
-
-TBD
 
 In the course of executing a statement may:
 \begin{itemize}
