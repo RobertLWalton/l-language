@@ -8779,12 +8779,14 @@ the target is given the lifetime level of the pointer pointing at
 the target. 
 
 For a read, the target's lifetime level and the lifetime
-qualifier of the type of the read pointer determine the lifetime level
+qualifier of the type of the target location from which the  pointer
+is read determine the lifetime level
 of the read pointer:
 \begin{center}
 \begin{tabular}{l|l||l}
-\multicolumn{3}{c}{\bf Lifetime Label of Pointer Read From A Target} \\[3ex]
-{\bf Read Pointer Type's} &	{\bf Target's } &	{\bf Read Pointer's } \\
+\multicolumn{3}{c}{\bf Lifetime Label of Pointer Read From A Target Location}
+\\[3ex]
+{\bf Target Location Type's} &	{\bf Target's } &	{\bf Read Pointer's } \\
 {\bf Lifetime Qualifier} &	{\bf Lifetime Label} &	{\bf Lifetime Label}
 \\\hline
 {\tt *GLOBAL*}		& --		& {\tt global} \\
@@ -8807,7 +8809,7 @@ label:
 \begin{center}
 \begin{tabular}{l|l|l}
 \multicolumn{3}{c}{\bf Legal Pointer Stores Into A Target} \\[3ex]
-{\bf Stored Pointer's} & {\bf Target Location Type's} & {\bf Target's} \\
+{\bf Stored Pointer's} & {\bf Location Type's} & {\bf Target's} \\
 {\bf Lifetime Label} & {\bf Lifetime Qualifier} &	{\bf Lifetime Label}
 \\\hline
 {\tt global}	& {\tt *GLOBAL*}	& -- \\
@@ -8827,7 +8829,7 @@ where $D$ and $D'$ are non-negative integers
 
 When a pointer is stored in a target, both the pointer and the target
 location into which the pointer is stored have types.  The matching
-rules above for storing pointers into variable also apply,
+rules above for storing pointers into variables also apply,
 with the variable's type being replaced by the target location's type.
 
 Note that a store operation never changes the type of the variable or
