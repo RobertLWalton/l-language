@@ -8751,37 +8751,41 @@ do:
 
 As stated above, when a pointer is stored into a variable, the type of
 the variable does \underline{not} change.  Both the variable and the
-pointer have types.  As these are both pointer types, they both have
-optional lifetime qualifiers and also access qualifiers.  Note that
-if there are not access qualifiers, {\tt co} is implied.  The following
+pointer have types.  As these are both pointer types, they both consist of
+a {\em pointer-type-name}, followed by any {\em qualifiers}, followed
+by a {\em pointer-target-type}.  The qualifiers include
+optional lifetime qualifiers and access qualifiers.  Note that
+if there are no access qualifiers, {\tt co} is implied.  The following
 rules apply to these two types:
 \begin{itemize}
+\item The {\em pointer-type-names} of the two types must match
+exactly.
 \item The {\em pointer-target-types} of the two types must match
 exactly.
-\item If the variable type allows reading of the target, the pointer
-type must allow reading of the target.
-\item If the variable type allows writing of the target, the pointer
-type must allow writing of the target.
-\item If either type has access qualifier {\tt co}, the other type
-must have access qualifier {\tt co}.
+\item If the variable type access qualifiers allow reading of the target,
+the pointer type access qualifiers must also allow reading of the target.
+\item If the variable type access qualifiers allow writing of the target,
+the pointer type access qualifiers must also allow writing of the target.
+\item If either type has access qualifier {\tt co} (possibly implied),
+the other type must have access qualifier {\tt co} (possibly implied).
 \end{itemize}
 As an example of what is allowed,
-if the pointer type has the {\tt *READ-WRITE*} qualifier,
-the variable type may have the {\tt ro} or the {\tt *WRITE-ONLY*} qualifier.
+if the pointer type has the {\tt *READ-WRITE*} access qualifier,
+the variable type may have the {\tt ro} or the {\tt *WRITE-ONLY*}
+access qualifier.
 
-TBD
+When a pointer is read or written from the target of another pointer,
+the target is given the lifetime level of the pointer pointing at
+the target. 
 
-
-Reading a pointer from the target of another pointer is almost the
-same as reading a pointer from a variable.  The difference is that
-the lifetime label of the pointer to the target replaces the lifetime
-label of the variable.  We will define the target lifetime label to be
-the lifetime label of the pointer to the target.
+For a read, the target's lifetime level and the lifetime
+qualifier of the type of the read pointer determine the lifetime level
+of the read pointer:
 \begin{center}
 \begin{tabular}{l|l||l}
 \multicolumn{3}{c}{\bf Lifetime Label of Pointer Read From A Target} \\[3ex]
-{\bf Target's Pointer Type's} &	{\bf Target's } &	{\bf Pointer's } \\
-{\bf Target Type Qualifier} &	{\bf Lifetime Label} &	{\bf Lifetime Label}
+{\bf Read Pointer Type's} &	{\bf Target's } &	{\bf Read Pointer's } \\
+{\bf Lifetime Qualifier} &	{\bf Lifetime Label} &	{\bf Lifetime Label}
 \\\hline
 {\tt *GLOBAL*}		& --		& {\tt global} \\
 (none)			& {\tt global}	& {\tt global} \\
@@ -8795,17 +8799,16 @@ the lifetime label of the pointer to the target.
 \\[2ex]
 where $D$ is a non-negative integer
 \end{center}
-The other difference is that the target's lifetime label can be {\tt heap},
-but this cannot be a variable lifetime label.
 
-Similarly storing a pointer into the target of another pointer is almost
-the same as storing a pointer into a variable.
-Only the following cases are legal:
+For a store, the legallity of the store is determined by 
+the stored pointer's lifetime level, the lifetime qualifier of the type of the
+location into which that pointer is being stored, and the target's lifetime
+label:
 \begin{center}
 \begin{tabular}{l|l|l}
 \multicolumn{3}{c}{\bf Legal Pointer Stores Into A Target} \\[3ex]
-{\bf Pointer's} &	{\bf Target's Pointer Type's} &	{\bf Target's} \\
-{\bf Lifetime Label} & {\bf Target Type Qualifier} &	{\bf Lifetime Label}
+{\bf Stored Pointer's} & {\bf Target Location Type's} & {\bf Target's} \\
+{\bf Lifetime Label} & {\bf Lifetime Qualifier} &	{\bf Lifetime Label}
 \\\hline
 {\tt global}	& {\tt *GLOBAL*}	& -- \\
 {\tt global}	& {\tt *ANYWHERE*}	& -- \\
@@ -8820,27 +8823,17 @@ $D$		& (none)		& $D$ \\
 where $D$ and $D'$ are non-negative integers
 \end{center}
 
-Here the differences between storing to a variable and storing to a target
-are that the target lifetime qualifier can be {\tt heap} and line where
-the target's pointer type's target type qualifier is {\tt *ANYWHERE}
-and the pointer's lifetime label is an integer equal to or less than
-the target's lifetime qualifier.
+When a pointer is stored in a target, both the pointer and the target
+location into which the pointer is stored have types.  The matching
+rules above for storing pointers into variable also apply,
+with the variable's type being replaced by the target location's type.
 
-When a pointer is stored in a variable or target, the pointer's type
-and the variable's or target's type must match, except for the following:
-\begin{itemize}
-\item The lifetime qualifier's of the types' targets need not match,
-as long as the store is legal as defined above.
-\item The access qualifier's of the type's targets need not match
-as long as the pointer's access qualifiers allow reading if the
-variable's or target's qualifiers allow reading, and the pointer's
-access qualifiers allow writing if the variable's or target's qualifiers
-allow writing.
-\end{itemize}
 Note that a store operation never changes the type of the variable or
-target stored into.  Also, when storing to a variable it is the
-variable's declared type that is used, and not that type modified
-with {\tt *INIT*}s.
+target location stored into.  Also, it is the
+variable's or target location's declared type that is used,
+and not that type modified with {\tt *INIT*}s.
+
+TBD
 
 
 An example is:
