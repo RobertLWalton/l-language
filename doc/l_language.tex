@@ -8811,12 +8811,14 @@ label:
 {\bf Lifetime Label} & {\bf Lifetime Qualifier} &	{\bf Lifetime Label}
 \\\hline
 {\tt global}	& {\tt *GLOBAL*}	& -- \\
+{\tt global}	& {\tt *HEAP*}		& -- \\
 {\tt global}	& {\tt *ANYWHERE*}	& -- \\
 {\tt global}	& (none)		& {\tt global} \\
 {\tt heap}	& {\tt *HEAP*}		& -- \\
 {\tt heap}	& {\tt *ANYWHERE*}	& -- \\
 {\tt heap}	& (none)		& {\tt heap} \\
 $\leq D$	& {\tt *ANYWHERE*}	& $D'$ with $D'\geq D$ \\
+$ D$		& {\tt *ANYWHERE*}	& $D'$ with $D'\geq D$ \\
 $D$		& (none)		& $D$ \\
 \end{tabular}
 \\[2ex]
@@ -8834,6 +8836,10 @@ variable's or target location's declared type that is used,
 and not that type modified with {\tt *INIT*}s.
 
 TBD
+
+*ANYWHERE*
+
+global pointers are *HEAP*
 
 
 An example is:
