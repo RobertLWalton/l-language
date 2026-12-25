@@ -8626,7 +8626,8 @@ Also, if the variable is \underline{not} external, the local stack containing
 the variable has as its depth the depth of the statement creating the variable.
 This is the depth of the variable.
 
-If the variable contains a pointer, the lifetime label of the
+When a pointer is stored in a newly created variable,
+the lifetime label of the
 pointer is assigned to the variable.  This lifetime label is the
 same as the depth of the variable \underline{if} the pointer is
 created by an {\em allocate-call} in the {\em variable-declaration}
@@ -8663,7 +8664,7 @@ ap *GLOBAL* ap *HEAP* @@x = ...
 \end{verbatim}\end{indpar}
 
 The following are rules relating variable depth, variable lifetime
-qualifier, and variable lifetime level:
+qualifier, and pointer lifetime level:
 \begin{itemize}
 \item A pointer with lifetime level $D$ or $\leq D$ may \underline{not}
 be stored in a variable of depth $D'<D$ (else the pointer target might be
@@ -8742,128 +8743,11 @@ As an example of what is allowed,
 if the pointer type has the {\tt *READ-WRITE*} qualifier,
 the variable type may have the {\tt ro} or the {\tt *WRITE-ONLY*} qualifier.
 
+When a pointer is read from a variable, the type of the pointer is the
+type of the variable, and the lifetime level of the pointer is the
+lifetime level of the variable.
+
 TBD
-
-
-In the course of executing a statement may:
-\begin{itemize}
-\item Create a pointer and a variable containing the pointer.
-The variable, which is {\tt co}, is in the global stack or a local stack.
-\item
-Read a pointer from a variable (that is, from the global stack
-or a local stack).
-\item
-Read a pointer from the target of another pointer that was read previously.
-\item
-Store a pointer into the target of another pointer that was read previously.
-\end{itemize}
-
-\underline{Non}-pointer values may also be read from and stored into
-the target of pointer, or into newly created variables,
-but as they are not relevant to the Lifetime Rule, we will ignore these
-operations.  Non-pointer values include {\tt const} values and
-function constants.
-
-The compiler assigns lifetime labels to pointers when they are
-created or read.  A pointer's label is an estimate of where the
-target of the pointer is stored as follows:
-\begin{indpar}[0.2in]
-\begin{tabular}{p{0.8in}p{5.0in}}
-{\bf global} &
-	The pointer's target is stored in the global stack.
-\\[1ex]
-{\bf heap} &
-	The pointer's target is stored in the heap.
-\\[1ex]
-$D$ &
-	The pointer's target is stored in a local stack
-	of depth $D$.
-\\[1ex]
-{\bf anywhere} &
-	The only thing known about the pointer's target
-	is that its lifetime is at least as long as
-	the lifetime of the memory block from which the
-	pointer was read.
-\end{tabular}
-\end{indpar}
-
-The compiler assigns lifetime labels to variables when they
-are allocated:
-\begin{indpar}[0.2in]
-\begin{tabular}{p{0.8in}p{5.0in}}
-{\bf global} &
-	The variable is allocated to the global stack (i.e., the
-	variable is external).
-\\[1ex]
-$D$ &
-	The variable is allocated to a local stack
-	of depth $D$ (i.e., the statement that creates the
-	variable has depth $D$).
-\end{tabular}
-\end{indpar}
-
-When a pointer is read from a variable
-the lifetime label assigned to a pointer depends upon
-\begin{center}
-the lifetime qualifier of the target type of the variable's pointer type, \\
-and the lifetime label of the variable
-\end{center}
-The lifetime labels assigned to the pointer are then as follows
-\begin{center}
-\begin{tabular}{l|l||l}
-\multicolumn{3}{c}{\bf Lifetime Label of Pointer Read From A Variable} \\[3ex]
-{\bf Variable's Pointer Type's} & {\bf Variable's} &	{\bf Pointer's} \\
-{\bf Target Type Qualifier} &	{\bf Lifetime Label} &	{\bf Lifetime Label}
-\\\hline
-{\tt *GLOBAL*}		& --		& {\tt global} \\
-(none)			& {\tt global}	& {\tt global} \\
-{\tt *HEAP*}		& --		& {\tt heap}   \\
-{\tt *ANYWHERE*}	& --		& {\tt anywhere}   \\
-(none)			& $D$	& $D$
-\end{tabular}
-\\[2ex]
-where $D$ is a non-negative integer
-\end{center}
-
-When a pointer is created by an {\em allocation-call} in a variable
-declaration, the lifetime label
-assigned to the pointer is the same as that assigned when the pointer
-is read from the variable into which the pointer is stored.
-For example, if there is no target type lifetime qualifier in the
-variable's pointer type and
-the variable is in the global stack, the pointer will point into
-the global stack and be assigned the {\tt global} lifetime qualifier.
-However, {\em allocation-calls} cannot create pointers with
-{\tt *ANYWHERE*} qualifiers or {\tt anywhere} lifetime labels.
-
-Whether storing a pointer in a newly created variable is legal
-depends upon
-\begin{center}
-the lifetime label of the pointer, \\
-the lifetime qualifier of the target type of the variable's pointer type, \\
-and the lifetime label of the variable
-\end{center}
-Only the following cases are legal:
-\begin{center}
-\begin{tabular}{l|l|l}
-\multicolumn{3}{c}{\bf Legal Pointer Stores Into A Variable} \\[3ex]
-{\bf Pointer's}		&  {\bf Variable's Pointer Type's} &  {\bf Variable's}\\
-{\bf Lifetime Label} &	{\bf Target Type Qualifier} &	{\bf Lifetime Label}
-\\\hline
-{\tt global}	& {\tt *GLOBAL*}	& -- \\
-{\tt global}	& {\tt *HEAP*}		& -- \\
-{\tt global}	& {\tt *ANYWHERE*}	& -- \\
-{\tt global}	& (none)		& {\tt global} \\
-{\tt heap}	& {\tt *HEAP*}		& -- \\
-{\tt heap}	& {\tt *ANYWHERE*}	& -- \\
-{\tt anywhere}	& {\tt *ANYWHERE*}	& $D_{max}$ \\
-$D_{max}$	& (none)		& $D_{max}$ \\
-$D\leq D_{max}$		& {\tt *ANYWHERE*}	& $D_{max}$
-\end{tabular}
-\\[2ex]
-where $D$ and $D_{max}$ are non-negative integers \\
-$D_{max}$ is the depth of the statement doing the store
-\end{center}
 
 
 Reading a pointer from the target of another pointer is almost the
