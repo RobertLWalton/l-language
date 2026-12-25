@@ -167,7 +167,7 @@ L-LANGUAGE
 (Draft 1d)
 \\[0.5ex]
 Robert L. Walton\\
-December 24, 2026
+December 25, 2026
 
 \bigskip
 
@@ -8654,7 +8654,7 @@ A pointer type begins with a
 and then a {\em pointer-target-type}
 (see {\em initial-variable-declaration}, \pagref{INITIAL-VARIABLE-DECLARATION}).
 Any lifetime qualifier among these {\em qualifiers} becomes the
-lifetime qualifier of the pointer type and of the variable.
+lifetime qualifier of the pointer type and also of the variable.
 For example:
 \begin{indpar}\begin{verbatim}
 ap *GLOBAL* ap *HEAP* @@x = ...
@@ -8695,6 +8695,52 @@ must contain both {\tt heap} and {\tt global}).
 \end{itemize}
 
 An example is:
+\begin{indpar}\begin{verbatim}
+int v = ...                          // Lifetime Level
+ap *GLOBAL* int @x @= allocate:      //     global
+    x = 1
+ap *HEAP* int @y @= allocate:        //     heap
+    y = 2
+ap int @z0 @= allocate:              //     D = 0
+    z0 = 3
+do:
+    ap int @z1 @= allocate:          //     D = 1
+        z1 = 3
+    ap int @w1:                      //     heap
+        if v == 1: @w1 = @x
+        else:      @w1 = @y
+    ap int @w2:                      //     <=0
+        if v == 2: @w2 = @y
+        else:      @w2 = @z0
+    ap int @w3:                      //     <=1
+        if v == 3: @w3 = @z0
+        else:      @w3 = @z1
+    ap int @w4:                      //     <=1
+        if      v == 1: @w4 = @x
+        else if v == 2: @w4 = @y
+        else if v == 3: @w4 = @z0
+        else:           @w4 = @z1
+\end{verbatim}\end{indpar}
+
+As stated above, when a pointer is stored into a variable, the type of
+the variable does \underline{not} change.  Both the variable and the
+pointer have types.  As these are both pointer types, they both have
+optional lifetime qualifiers and also access qualifiers.  Note that
+if there are not access qualifiers, {\tt co} is implied.  The following
+rules apply to these two types:
+\begin{itemize}
+\item The {\em pointer-target-types} of the two types must match
+exactly.
+\item If the variable type allows reading of the target, the pointer
+type must allow reading of the target.
+\item If the variable type allows writing of the target, the pointer
+type must allow writing of the target.
+\item If either type has access qualifier {\tt co}, the other type
+must have access qualifier {\tt co}.
+\end{itemize}
+As an example of what is allowed,
+if the pointer type has the {\tt *READ-WRITE*} qualifier,
+the variable type may have the {\tt ro} or the {\tt *WRITE-ONLY*} qualifier.
 
 TBD
 
