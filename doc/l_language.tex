@@ -8582,7 +8582,7 @@ labels are:
 \\[1ex]
 \begin{tabular}{p{0.8in}p{5.0in}}
 \ikey{heap}{lifetime label} &
-	The pointer points at a memory block in the heap.
+	The pointer points at a memory block in the heap or global stack.
 \end{tabular}
 \\[1ex]
 \begin{tabular}{p{0.8in}p{5.0in}}
@@ -8599,6 +8599,12 @@ $D$ &
 	integers.
 \end{tabular}
 \end{indpar}
+
+Note that pointers with {\tt heap} lifetime label can point either into
+the heap or into the global stack.\footnote{
+This requires the memory manager to be able to distinguish a pointer to
+the global stack from a pointer to the heap merely by looking at the
+pointer value.}
 
 The depth of a local stack is defined to be the depth of the
 statements that create variables in the stack, and statement
@@ -8628,8 +8634,8 @@ This is the depth of the variable.  External variables are in the global
 stack and have no depth.
 
 When a pointer is read from a variable, the type of the pointer is the
-type declared for the variable, and the lifetime level of the pointer is the
-lifetime level assigned to the variable when a pointer was stored in
+type declared for the variable, and the lifetime label of the pointer is the
+lifetime label assigned to the variable when a pointer was stored in
 the variable.
 
 When a pointer is stored in a variable, the type of the pointer and the
@@ -8656,9 +8662,9 @@ ap *GLOBAL* *READ-WRITE* ap *HEAP* ro @@x = ...
 If a variable is created by a declaration containing an
 {\em allocation-call}, this {\em allocation-call} creates
 a pointer whose type is the type of variable.  The lifetime
-level of the pointer is determined from the pointer's
+label of the pointer is determined from the pointer's
 lifetime qualifiers, and this then becomes the lifetime
-level of the variable.  The possibilities are:
+label of the variable.  The possibilities are:
 \begin{center}
 \begin{tabular}{l||l}
 {\bf Variable's} 	&	{\bf Assigned } \\
@@ -8676,12 +8682,12 @@ containing the {\em allocation-call}
 A simple example is:
 \begin{indpar}\begin{verbatim}
 int *READ-WRITE* @x @= allocate
-    // @x has lifetime level D=0 and depth 0
+    // @x has lifetime label D=0 and depth 0
 do:
     int *READ-WRITE* @y @= allocate
-        // @y has lifetime level D=1 and depth 1
+        // @y has lifetime label D=1 and depth 1
     int *READ-WRITE* *GLOBAL* @z @= allocate
-        // @z has lifetime level `global' and depth 1
+        // @z has lifetime label `global' and depth 1
 \end{verbatim}\end{indpar}
 
 External variables are allocated to the global stack and do not have
@@ -8690,9 +8696,9 @@ They must have either the {\tt *GLOBAL*} of the {\tt *HEAP*}
 lifetime qualifier.
 
 The following are rules relating variable depth, variable lifetime
-qualifier, and pointer lifetime level:
+qualifier, and pointer lifetime label:
 \begin{itemize}
-\item A pointer with lifetime level $D$ or $\leq D$ may \underline{not}
+\item A pointer with lifetime label $D$ or $\leq D$ may \underline{not}
 be stored in a variable of depth $D'<D$ (else the pointer target might be
 in a local stack that ceased to exist before the local stack containing
 the variable ceased to exist).
@@ -8708,22 +8714,22 @@ may be stored a variable that has {\tt *GLOBAL*}
 as its lifetime qualifier.
 \end{itemize}
 
-If one of several pointers may be stored in a variable, the lifetime level
+If one of several pointers may be stored in a variable, the lifetime label
 assigned to the variable is the following function of the set of
-lifetime levels of these pointers:
+lifetime labels of these pointers:
 \begin{itemize}
-\item If all the lifetime levels are equal, the lifetime level they are
-equal to becomes the lifetime level of the variable.
-\item Otherwise, if some of the lifetime levels have the form $D$ or $\leq D$,
+\item If all the lifetime labels are equal, the lifetime label they are
+equal to becomes the lifetime label of the variable.
+\item Otherwise, if some of the lifetime labels have the form $D$ or $\leq D$,
 and $D_{max}$ is the maximum $D$ value in any of these, then the variable
-is assigned the lifetime level $\leq D_{max}$.
-\item Otherwise the lifetime level assigned is {\tt heap} (as the set
+is assigned the lifetime label $\leq D_{max}$.
+\item Otherwise the lifetime label assigned is {\tt heap} (as the set
 must contain both {\tt heap} and {\tt global}).
 \end{itemize}
 
 An example is:
 \begin{indpar}\begin{verbatim}
-int v = ...                          // Lifetime Level
+int v = ...                          // Lifetime Label
 ap *GLOBAL* int @x @= allocate:      //     global
     x = 1
 ap *HEAP* int @y @= allocate:        //     heap
@@ -8775,18 +8781,18 @@ the variable type may have the {\tt ro} or the {\tt *WRITE-ONLY*}
 access qualifier.
 
 When a pointer is read or written from the target of another pointer,
-the target is given the lifetime level of the pointer pointing at
+the target is given the lifetime label of the pointer pointing at
 the target. 
 
 Also, {\tt *ANYWHERE*} is allowed as a lifetime qualifier for target
-locations.  This allows a pointer with lifetime level $D'<D$ to be
-stored in a target of lifetime level $D$.
+locations.  This allows a pointer with lifetime label $D'<D$ to be
+stored in a target of lifetime label $D$.
 {\tt *ANYWHERE*} is \underline{not} allowed for \underline{variable}
 pointer types.
 
-For a read, the target's lifetime level and the lifetime
+For a read, the target's lifetime label and the lifetime
 qualifier of the type of the target location from which the  pointer
-is read determine the lifetime level
+is read determine the lifetime label
 of the read pointer:
 \begin{center}
 \begin{tabular}{l|l||l}
@@ -8809,7 +8815,7 @@ where $D$ is a non-negative integer
 \end{center}
 
 For a store, the legallity of the store is determined by 
-the stored pointer's lifetime level, the lifetime qualifier of the type of the
+the stored pointer's lifetime label, the lifetime qualifier of the type of the
 location into which that pointer is being stored, and the target's lifetime
 label:
 \begin{center}
@@ -8844,9 +8850,6 @@ variable's or target location's declared type that is used,
 and not that type modified with {\tt *INIT*}s.
 
 TBD
-
-global pointers are *HEAP*
-
 
 An example is:
 \begin{indpar}\begin{verbatim}
