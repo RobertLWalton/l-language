@@ -167,7 +167,7 @@ L-LANGUAGE
 (Draft 1d)
 \\[0.5ex]
 Robert L. Walton\\
-December 25, 2026
+December 26, 2026
 
 \bigskip
 
@@ -8778,6 +8778,12 @@ When a pointer is read or written from the target of another pointer,
 the target is given the lifetime level of the pointer pointing at
 the target. 
 
+Also, {\tt *ANYWHERE*} is allowed as a lifetime qualifier for target
+locations.  This allows a pointer with lifetime level $D'<D$ to be
+stored in a target of lifetime level $D$.
+{\tt *ANYWHERE*} is \underline{not} allowed for \underline{variable}
+pointer types.
+
 For a read, the target's lifetime level and the lifetime
 qualifier of the type of the target location from which the  pointer
 is read determine the lifetime level
@@ -8819,8 +8825,8 @@ label:
 {\tt heap}	& {\tt *HEAP*}		& -- \\
 {\tt heap}	& {\tt *ANYWHERE*}	& -- \\
 {\tt heap}	& (none)		& {\tt heap} \\
-$\leq D$	& {\tt *ANYWHERE*}	& $D'$ with $D'\geq D$ \\
-$ D$		& {\tt *ANYWHERE*}	& $D'$ with $D'\geq D$ \\
+$\leq D'$	& {\tt *ANYWHERE*}	& $D$ with $D'\leq D$ \\
+$D'$		& {\tt *ANYWHERE*}	& $D$ with $D'\leq D$ \\
 $D$		& (none)		& $D$ \\
 \end{tabular}
 \\[2ex]
@@ -8838,8 +8844,6 @@ variable's or target location's declared type that is used,
 and not that type modified with {\tt *INIT*}s.
 
 TBD
-
-*ANYWHERE*
 
 global pointers are *HEAP*
 
