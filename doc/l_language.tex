@@ -167,7 +167,7 @@ L-LANGUAGE
 (Draft 1d)
 \\[0.5ex]
 Robert L. Walton\\
-December 26, 2026
+December 27, 2026
 
 \bigskip
 
@@ -7155,6 +7155,45 @@ bool b4 = ( flt64 ( x ) == 5 )
     // The explicit type conversion function flt64 selects
     // N = flt64 which works because flt64 <--- const exists.
 \end{verbatim}\end{indpar}
+
+
+\subsubsection{Inline Function Call Expansions}
+\label{INLINE-FUNCTION-CALL-EXPANSIONS}
+
+An inline function call is expanded to become a block assignment
+statement almost identical to the function declaration.  The
+general format in the typical case is:
+\begin{indpar}
+{\em prototype-result-list} =: \\
+\hspace*{0.3in}{\em prototype-argument-declaration} = {\em actual-argument} \\
+\hspace*{0.3in}\ldots\ldots\ldots \\
+\hspace*{0.3in}{\em statement} \\
+\hspace*{0.3in}\ldots\ldots\ldots \\
+\end{indpar}
+
+where
+
+\begin{itemize}
+\item All the names declared in the expansion have {\tt EXP\$$n$} added to
+their end, where $n$ is a non-negative integer that identifies the
+expansion and makes the declared names unique within the compilation of
+a file, so there is no conflict with names whose scope the inline function
+call is within.
+\item If there is no {\em prototype-result-list} the first line is
+replaced by `{\tt do:}'.
+\item In the case of a {\em prototype-result-declaration} which
+is a {\em next-variable-declaration} `{\tt next v}' with associated
+{\em actual-argument} `{\tt V}', where {\tt V} is
+a variable name such that `{\tt next V}' is
+a legal {\em variable-declaration}:
+\begin{itemize}
+\item {\tt v} is replace by just {\tt V} (no {\tt EXP\$$n$})
+thoughout the expansion.
+\item The statement `{\em prototype-argument-declaration} = {\tt V}'
+is omitted.
+\end{itemize}
+\end{itemize}
+
 
 \subsection{Reference Function Declarations}
 \label{REFERENCE-FUNCTION-DECLARATIONS}
