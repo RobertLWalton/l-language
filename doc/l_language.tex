@@ -8944,291 +8944,74 @@ target location stored into.  Also, it is the
 variable's or target location's declared type that is used,
 and not that type modified with {\tt *INIT*}s.
 
+An example is:
+\begin{indpar}\begin{verbatim}
+type list element:
+    int index
+    ap list element @next
+
+// FIFO implemented as a circular list:
+//
+ap *READ-WRITE* list element @list:  // local list
+    list.@next = @list
+    // Last element is pointed at by list.@next
+    // First element is pointed at by list.next.@next
+    // Empty list has list.@next == @list
+ap *HEAP* *READ-WRITE* list element @listh:  // heap list
+    listg.@next = @listh
+
+
+// Add element to end of list.
+//
+function add ( ap QL$1 *READ-WRITE* list element @list,
+               ap QL$1 *READ-WRITE* list element @element ):
+    if @list.@next == @list:
+        // Put element in empty list.
+        element.@next = @element
+        list.@next = @element
+    else:
+        // Put element at end of non-empty list.
+        element.@next = list.next.@next
+        list.next.@next = @element
+        list.@next = @element
+
+// Put two elements on local list.
+//
+ap *READ-WRITE* list element @X:
+ap *READ-WRITE* list element @Y:
+// Lifetime label of @list, @X, @Y is 0.
+add ( @list, @X )
+add ( @list, @Y )
+    // This list call to `add' expands to:
+    //
+    //    do:
+    //        ap *READ-WRITE* list element @list EXP$281 = @list
+    //        ap *READ-WRITE* list element @element EXP$281 = @X
+    //        if @list EXP$281.@next == @list EXP$281:
+    //            // Put element in empty list.
+    //            element EXP$281.@next = @element EXP$281
+    //            list EXP$281.@next = @element EXP$281
+    //        else:
+    //            // Put element at end of non-empty list.
+    //            element EXP$281.@next = list EXP$281.next.@next
+    //            list EXP$281.next.@next = @element EXP$281
+    //            list EXP$281.@next = @element EXP$281
+    //
+    // where 281 is the expansion identifier, and all pointers
+    // have lifetime label 0.
+
+// Put two elements on heap list.
+//
+ap *HEAP* *READ-WRITE* list element @U:
+ap *HEAP* *READ-WRITE* list element @V:
+// Lifetime label of @listh, @U, @V is heap.
+add ( @listh, @U )
+add ( @listh, @V )
+\end{verbatim}\end{indpar}
+
+
 TBD
 
-An example is:
-\begin{indpar}\begin{verbatim}
-type list element:
-    ap list element @next
-        // When in the global stack, @next has *GLOBAL*
-        // lifetime qualifer implied by (L6).
-
-// In the following, `@= allocate' allocating the global stack
-// is implied because the pointers are *GLOBAL*.
-
-// FIFO implemented as a circular list:
-//
-ap *GLOBAL* list element @last:  // `@= allocate' is implied
-    last.@next = @last
-    // Last element is pointed at by last.@next
-    // First element is pointed at by last.next.@next
-    // Empty list has last.@next == @last
-
-// Put two elements in list.
-//
-ap *GLOBAL* list element @X  // `@= allocate = *DEFERRED*' is implied
-ap *GLOBAL* list element @Y  // `@= allocate = *DEFERRED*' is implied
-
-ap *GLOBAL* list element @X:
-    // Put X on empty list
-    X.@next = @X
-    last.@next = @X
-    // List now consists of (X)
-ap *GLOBAL* list element @Y:
-    // Add Y to end of list
-    Y.@next = last.next.@next
-    last.next.@next = @Y
-    last.@next = @Y
-    // List now consists of (X, Y)
-
-. . . . . . . . . .
-
-ap *READ-WRITE* ap *GLOBAL* list element @@Z:
-                        // `@= allocate' is implied.
-    // Set @Z to beginning of list and delete it.
-    // If list empty, set @Z == @last.
-    //
-    @Z = last.next.@next    // Also works if last.@next == @last
-    if last@next == @last:  // List is empty
-        // Do nothing
-    else if Z.@next == @Z:  // List has only one element
-        last.@next = @last
-    else:
-        last.next.@next = Z.@next
-\end{verbatim}\end{indpar}
-
-
-An example is:
-\begin{indpar}\begin{verbatim}
-type list element:
-    ap list element @next
-
-// In the following, `@= allocate' to the local stack is implied
-// because the pointers are (lifetime) undeclared.
-
-// FIFO implemented as a circular list:
-//
-ap list element @last:  // `@= allocate' is implied
-    last.@next = @last
-    // Last element is pointed at by last.@next
-    // First element is pointed at by last.next.@next
-    // Empty list has last.@next == @last
-
-// Put two elements in list.
-//
-ap list element @X  // `@= allocate = *DEFERRED*' is implied
-ap list element @Y  // `@= allocate = *DEFERRED*' is implied
-
-// Note: @last, @X, @Y, last.@next, X.@next, etc.
-// all have depth 1
-
-ap list element @X:
-    // Put X on empty list
-    X.@next = @X
-    last.@next = @X
-    // List now consists of (X)
-ap list element @Y:
-    // Add Y to end of list
-    Y.@next = last.next.@next
-    last.next.@next = @Y
-    last.@next = @Y
-    // List now consists of (X, Y)
-
-. . . . . . . . . .
-
-ap *READ-WRITE* ap list element @@Z:
-                        // `@= allocate' is implied.
-    // Set @Z to beginning of list and delete it.
-    // If list empty, set @Z == @last.
-    //
-    @Z = last.next.@next    // Also works if last.@next == @last
-    if last@next == @last:  // List is empty
-        // Do nothing
-    else if Z.@next == @Z:  // List has only one element
-        last.@next = @last
-    else:
-        last.next.@next = Z.@next
-\end{verbatim}\end{indpar}
-
-The last kind of pointer is the \key{anywhere pointer}.
-{\em Out-of-line} undeclared pointer arguments
-must be anywhere pointers.  The rules are:
-
-\newcommand{\GlobalOrHeapToUndeclared}{(L12)}
-\newcommand{\AnyToOutOfLineUndeclared}{(L13)}
-\begin{indpar}[0.2in]
-
-\begin{tabular}{p{0.5in}p{5.0in}}
-\key{\GlobalOrHeapToUndeclared}
-		& If a global or heap pointer is stored in an
-                  undeclared local non-target pointer variable,
-		  the value stored becomes an anywhere pointer,
-		  and the compiler
-		  annotates the pointer variable as holding
-		  an anywhere pointer.
-\end{tabular}
-
-\begin{tabular}{p{0.5in}p{5.0in}}
-\key{\AnyToOutOfLineUndeclared}
-		& If \underline{any} pointer is stored in an
-                  undeclared {\em out-of-line} function argument variable,
-		  the value stored becomes an anywhere pointer,
-		  and the compiler
-		  annotates the argument variable as holding
-		  an anywhere pointer.
-\end{tabular}
-
-\begin{tabular}{p{0.5in}p{5.0in}}
-\key{(L14)}	& If an anywhere pointer is stored in an
-                  undeclared local non-target pointer variable,
-		  the value stored becomes an anywhere pointer,
-		  and the compiler
-		  annotates the pointer variable as holding
-		  an anywhere pointer.
-\end{tabular}
-
-\begin{tabular}{p{0.5in}p{5.0in}}
-\key{(L15)}	& A pointer value read from an
-		  an undeclared non-target target pointer variable
-		  that is annotated as holding an anywhere pointer
-		  is an anywhere pointer.
-\end{tabular}
-
-\begin{tabular}{p{0.5in}p{5.0in}}
-\key{(L16)}	& A pointer value read from an
-		  an undeclared target pointer variable
-		  in the target of an anywhere pointer
-		  is an anywhere pointer.
-\\[1ex]
-		& Note that because of TBD
-		  the pointer value may actually
-		  point at the global stack or the heap.
-\\[1ex]
-		& Note that because of (L11) the pointer value may actually
-		  point at the local stack.
-\end{tabular}
-
-\end{indpar}
-
-Note that an anywhere pointer can only be stored in local non-target
-variables, and any undeclared target pointer variable value
-that is reachable from
-an anywhere pointer becomes an anywhere pointer when it is read.
-
-The rules for assigning depth to {\em statements} are as follows:
-\begin{indpar}[0.2in]
-\begin{tabular}{p{0.4in}p{5.0in}}
-\key{(S1)}	& A {\em statement} that is not inside any other statement
-                  (i.e., is not in a sub-block; i.e., is top-level)
-		  is assigned depth 1.
-\end{tabular}
-
-\begin{tabular}{p{0.4in}p{5.0in}}
-\key{(S2)}	& A {\em statement} that is inside a sub-block $S$ at the end
-                  of an {\em assignment-statement} of depth $D$, and
-		  is not also
-		  inside a sub-block of $S$, is assigned depth $D+1$.
-\end{tabular}
-
-\begin{tabular}{p{0.4in}p{5.0in}}
-\key{(S3)}	& An \underline{inline} {\em function-call} is treated
-                  as creating a sub-block immediately inside
-		  the {\em statement} containing the {\em function-call}.
-		  The argument and result variables created by the inline
-		  {\em function-prototype} are treated as having been
-		  created by this {\em statement}.
-\\[1ex]
-		& Thus if an inline function is called from a {\em statement}
-		  of depth $D$, the {\em statements} in the sub-block $S$ at the
-		  end of the inline function declaration that are not inside
-		  a sub-block of $S$ will have depth $D+1$ and the
-		  argument and result variables of the inline function
-		  declaration will have depth $D$.
-\\[1ex]
-		& Note: If an inline function is called from a {\em statement}
-		  of depth $D$, the depth $D'$ of the function's declaration
-		  must such that $D'\leq D$, since the calling {\em statement}
-		  must be in the scope of the declaration.
-\end{tabular}
-\end{indpar}
-
-Note that because of (S1) and (S2) and the fact that an
-\underline{\tt out-of-line} function declaration must be top level,
-the sub-block $S$ at the end of an {\tt out-of-line}
-declaration is assigned depth 2.
-
-The last example modified to use inline functions is:
-\begin{indpar}\begin{verbatim}
-type list element:
-    ap *READ-WRITE* list element @next
-        // List elements must be *READ-WRITE*
-
-// In the following, `@= allocate' to the local stack is implied
-// because the pointers are (lifetime) undeclared.
-
-// FIFO implemented as circular list:
-//
-ap *READ-WRITE* list element @last:  // `@= allocate' is implied
-    last.@next = @last
-    // Last element is pointed at by last.@next
-    // First element is pointed at by last.next.@next
-    // Empty list has last.@next == @last
-
-// Put two elements in list.
-//
-ap *READ-WRITE* list element @X
-    // `@= allocate = *DEFERRED*' is implied
-ap *READ-WRITE* list element @Y
-    // `@= allocate = *DEFERRED*' is implied
-
-// Note: @last, @X, @Y, last.@next, X.@next, etc.
-// all have depth 1
-
-// Add element to end of circular list:
-//
-function add ( ap *READ-WRITE* list element @element ):
-    // element depth is taken from actual argument
-    if last.@next == @last:
-        element.@next = @element
-    else:
-        element.@next = last.next.@next
-        last.next.@next = @element
-    last.@next = @element
-
-// Put elements in list.
-//
-add ( @X )           // X is first element
-add ( @Y )           // Y is second element
-
-. . . . . . . . . .
-
-// Remove an element from the beginning of the circular
-// list and return it
-//
-function ap *READ-WRITE* list element @r =
-        remove ( ap *READ-WRITE* list element @last ):
-    @r = last.next.@next    // Also works if last.@next == @last
-    if last@next == @last:  // List is empty
-        // Do nothing
-    else if r.@next == @r:  // List has only one element
-        last.@next = @last
-    else:
-        last.next.@next = r.@next
-
-// Take element off list.
-//
-ap *READ-WRITE* list element @Z = remove ( @last ) 
-\end{verbatim}\end{indpar}
-
-A {\em reference-expression} with \underline{no} {\em reference-calls}
-that computes a pointer assigns to that
-pointer the lifetime qualifiers given for the root of the
-{\em reference-expression}.  E.g., a pointer to a member of the
-target of a global pointer is a global pointer.  When the
-{\em reference-expression} does \underline{not} contain a
-{\em reference-call}, this makes sense because a member of the
-target of a global pointer is contained in the target of the global
-pointer.
 
 A {\tt point reference function} assigns lifetime qualifiers according
 to instructions in its {\em reference-function-prototype}.  By using
