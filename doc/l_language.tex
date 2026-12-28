@@ -167,7 +167,7 @@ L-LANGUAGE
 (Draft 1d)
 \\[0.5ex]
 Robert L. Walton\\
-December 27, 2026
+December 28, 2026
 
 \bigskip
 
@@ -7168,7 +7168,7 @@ general format in the typical case is:
 \hspace*{0.3in}{\em prototype-argument-declaration} = {\em actual-argument} \\
 \hspace*{0.3in}\ldots\ldots\ldots \\
 \hspace*{0.3in}{\em statement} \\
-\hspace*{0.3in}\ldots\ldots\ldots \\
+\hspace*{0.3in}\ldots\ldots\ldots
 \end{indpar}
 
 where
@@ -7181,18 +7181,74 @@ a file, so there is no conflict with names whose scope the inline function
 call is within.
 \item If there is no {\em prototype-result-list} the first line is
 replaced by `{\tt do:}'.
-\item In the case of a {\em prototype-result-declaration} which
-is a {\em next-variable-declaration} `{\tt next v}' with associated
-{\em actual-argument} `{\tt V}', where {\tt V} is
+\item In the case of a `{next v}' {\em prototype-result-declaration}
+with associated {\em actual-argument} `{\tt V}', where {\tt V} is
 a variable name such that `{\tt next V}' is
 a legal {\em variable-declaration}:
 \begin{itemize}
-\item {\tt v} is replace by just {\tt V} (no {\tt EXP\$$n$})
+\item {\tt v} is replace by {\tt V}
 thoughout the expansion.
 \item The statement `{\em prototype-argument-declaration} = {\tt V}'
 is omitted.
 \end{itemize}
+\item In the case of a `{next v}' {\em prototype-result-declaration}
+with reference expression R that is not a {\em variable-name}
+as the associated {\em actual-argument}:
+\begin{itemize}
+\item {\tt next v} is omitted from the {\em prototype-result-list}.
+\item {\tt next v} is replace by {\tt R}
+thoughout the expansion.
 \end{itemize}
+\end{itemize}
+
+Example 1:
+\begin{indpar}\label{INLINE-EXPANSION-EXAMPLE-1}\begin{verbatim}
+function int r = sum ( int a1, int a2 ):
+    r = a1 + a2
+
+int x = 5
+int y = 9
+int z = sum ( x, 2*y )
+    // Expands to:
+    //
+    // int z =:
+    //    int r EXP$735 =:
+    //        a1 EXP$735 = x
+    //        a2 EXP$735 = 2 * y
+    //        r EXP$735 = a1 EXP$735 + a2 EXP$735
+    //    z = r EXP$735
+    //
+    // where 735 is the expansion identifier
+\end{verbatim}\end{indpar}
+
+Example 2:
+\begin{indpar}\label{INLINE-EXPANSION-EXAMPLE-2}\begin{verbatim}
+function next r = inc ( r, int step ?= 1 ):
+    next r = r + step
+
+int x = 5
+inc ( x )
+    // Expands to:
+    //
+    // next x =:
+    //    int step EXP$736 = 1
+    //    next x = x + step $EXP$736
+    //
+    // where 736 is the expansion identifier
+
+ap *READ-WRITE* int @y:
+    y = 0
+inc ( y, x + 4 )    // y is the reference expression @y.*
+    // Expands to:
+    //
+    //    do:
+    //        int r EXP$737 = y
+    //        int step EXP$737 = x + 4
+    //        y = r EXP$737 + step EXP$737
+    //
+    // where 737 is the expansion identifier
+
+\end{verbatim}\end{indpar}
 
 
 \subsection{Reference Function Declarations}
