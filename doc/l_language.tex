@@ -8947,7 +8947,12 @@ target location stored into.  Also, it is the
 variable's or target location's declared type that is used,
 and not that type modified with {\tt *INIT*}s.
 
-An example is:
+Note also that since the {\tt *ANYWHERE*} lifetime qualifier cannot
+be used with pointer valued variables, it cannot be use with pointer
+valued function arguments or results.
+
+An example that includes an expansion
+per \itemref{INLINE-FUNCTION-CALL-EXPANSIONS} is:
 \begin{indpar}\begin{verbatim}
 type list element:
     int index
