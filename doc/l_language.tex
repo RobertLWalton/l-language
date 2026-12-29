@@ -167,7 +167,7 @@ L-LANGUAGE
 (Draft 1d)
 \\[0.5ex]
 Robert L. Walton\\
-December 28, 2026
+December 29, 2026
 
 \bigskip
 
@@ -2463,11 +2463,13 @@ are effectively sorted before the comparison).
 
 \emkey{access-qualifier}\label{ACCESS-QUALIFIER}
     ::= \ttkey{co} $|$ \ttkey{ro} $|$ \ttakey{READ-WRITE}
-                   $|$ \ttakey{WRITE-ONLY} $|$ \ttakey{INIT}
+                   $|$ \ttakey{WRITE-ONLY}
 \begin{indpar}
 {\tt co} abbreviates `constant' meaning `never changes' \\
-{\tt ro} abbreviates `read-only' meaning `other code may change' \\
-{\tt *INIT*} forces write-only during initialization
+{\tt ro} abbreviates `read-only' meaning `other code may change'
+\\[1ex]
+\ttakey{INIT} is a hidden access qualifier that cannot appear in code \\
+and forces write-only during initialization
 \end{indpar}
 
 \emkey{lifetime-qualifier}\label{LIFETIME-QUALIFIER}
@@ -5196,9 +5198,9 @@ The syntax of a type declaration is:
 \\[2ex]
 \emkey{field-without-subfields-declaration} ::= \\
 \hspace*{0.5in}\begin{tabular}{rl}
-        & {\em qualifier-name}\STAR{} {\em field-type-name}~
+        & {\em access-qualifier}\QMARK{} {\em field-type-name}~
           {\em non-pointer-label}~ {\em dimensions}\QMARK{} \\
-    $|$ & {\em qualifier-name}\STAR{}
+    $|$ & {\em access-qualifier}\QMARK{}
                 {\em pointer-type-name} {\em qualifier-name}\STAR{} \\
         & ~~~~~ {\em field-pointer-target-type}~
                 {\em pointer-label}~ {\em dimensions}\QMARK{}
@@ -5214,7 +5216,8 @@ The syntax of a type declaration is:
 \emkey{field-type-name} ::= {\em type-name} that is not {\tt const} \\
 {\em type-name} ::= see \pagref{TYPE-NAME} \\
 {\em pointer-type-name} ::= see \pagref{POINTER-TYPE-NAME} \\
-{\em qualifier-name} ::= see \pagref{QUALIFIER-NAME}
+{\em qualifier-name} ::= see \pagref{QUALIFIER-NAME} \\
+{\em access-qualifier} ::= see \pagref{ACCESS-QUALIFIER}
 \\[2ex]
 \emkey{field-label}\label{FIELD-LABEL} ::=  {\em data-label} \\
 \emkey{pointer-label}\label{POINTER-LABEL} ::=
@@ -5236,7 +5239,7 @@ The syntax of a type declaration is:
 \\[2ex]
 \emkey{field-with-subfields-declaration} ::= \\
 \hspace*{0.5in}
-    {\em qualifier-name}\STAR{}
+    {\em access-qualifier}\QMARK{}
     \TT{std}\QMARK{} {\em number-type-name}~ {\em non-pointer-label}\QMARK{}
                 {\em dimensions}\QMARK{}\TT{:} \\
 \hspace*{1.0in}
@@ -8978,7 +8981,9 @@ function add ( ap QL$1 *READ-WRITE* list element @list,
 // Put two elements on local list.
 //
 ap *READ-WRITE* list element @X:
+    index = 1
 ap *READ-WRITE* list element @Y:
+    index = 2
 // Lifetime label of @list, @X, @Y is 0.
 add ( @list, @X )
 add ( @list, @Y )
@@ -9003,15 +9008,19 @@ add ( @list, @Y )
 // Put two elements on heap list.
 //
 ap *HEAP* *READ-WRITE* list element @U:
+    index = 1
 ap *HEAP* *READ-WRITE* list element @V:
+    index = 2
 // Lifetime label of @listh, @U, @V is heap.
 add ( @listh, @U )
 add ( @listh, @V )
 \end{verbatim}\end{indpar}
 
 
-TBD
-
+In computing a reference expression, it the pointer part of a reference
+pointer is replaced by a pointer to a field or subfield of the pointer part's
+target, the new pointer part is given the same lifetime label as the old
+pointer part.
 
 A {\tt point reference function} assigns lifetime qualifiers according
 to instructions in its {\em reference-function-prototype}.  By using
