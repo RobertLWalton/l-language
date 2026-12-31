@@ -167,7 +167,7 @@ L-LANGUAGE
 (Draft 1d)
 \\[0.5ex]
 Robert L. Walton\\
-December 29, 2026
+December 31, 2026
 
 \bigskip
 
@@ -1851,7 +1851,8 @@ Operator & Meaning & Fixity & Format & Precedence \\
              & conditional & & conditional &
 \\\cline{1-4}
 \ttkey{:} & conditional & afix & (none) & \\
-                   & completion & right & &
+          & or declaration & right & & \\
+          & completion &      & &
 \\\cline{1-3}
 \key{subblock} & conditional & afix & & \\
                & or declaration &      & & \\
@@ -1860,7 +1861,7 @@ Operator & Meaning & Fixity & Format & Precedence \\
 	       & assignment & postfix & postfix & \\
 	       & or loop    &         &         &
 \\\cline{1-4}
-\ttkey{type} & declaration & initial & declaration &
+\ttkey{type} & declaration & prefix & declaration &
 \\\cline{1-1}
 \ttkey{pointer type} & & & &
 \\\cline{1-1}
@@ -1881,6 +1882,9 @@ Operator & Meaning & Fixity & Format & Precedence \\
 \ttkey{is function} & & infix & &
 \\\cline{1-4}
 \ttkey{\ABV} & abbreviate & infix & binary &
+\\\cline{1-4}
+\ttkey{call} & out-of-line & & & \\
+             & function call & & &
 \\\hline
 \ttkey{=} & assignment & left & assignment & 1000
 \\\cline{1-4}
@@ -1901,9 +1905,6 @@ Operator & Meaning & Fixity & Format & Precedence \\
 \ttkey{<{}<=} & shift left & & &
 \\\cline{1-2}
 \ttkey{>{}>=} & shift right & & &
-\\\hline
-\ttkey{@=} & pointer & infix & binary & 1100 \\
-           & assignment & & &
 \\\hline
 \end{tabular}
 \end{center}
@@ -1962,6 +1963,12 @@ May Occur Inside or Outside Parentheses and Brackets
 Operator & Meaning & Fixity & Format & Precedence \\
 \hline
 \ttkey{,} & separator & nofix & separator & 3000
+\\\hline
+\ttkey{=?} & argument & infix & binary & 4000 \\
+\ttkey{*=*}           & declaration & & &
+\\\hline
+\ttkey{@=} & pointer & infix & binary & 5000 \\
+           & assignment & & &
 \\\hline
 \ttkey{if} & selector & infix & selector & 10000
 \\\cline{1-1}\cline{3-4}
@@ -9397,15 +9404,20 @@ where $B$ is a binary operator,
 the statement `{\tt x $B$= y}' is syntactic sugar for
 `{\tt next x = x $B$ y}' or `{\tt x = x $B$ y}'.
 
-\item[infix \TT{@=}] ~\\
-See Allocation Call\pagnote{ALLOCATION-CALL}.
-
 \item[infix \TT{-{}-{}-{}>}] ~\\
 See Abbreviation Statements\pagnote{ABBREVIATION-STATEMENT}.
 
 \item[nofix \TT{,} \hspace*{1in} (comma)] ~\\
 Becomes a {\tt .separator} annotation on a list.  See
 the operator separator format\pagnote{SEPARATOR-FORMAT}.
+
+\needspace{5\baselineskip}
+\item[infix \TT{?=}]
+\item[infix \TT{*=*}] \vspace*{-0.15in} ~\\
+See Prototype Argument Declaration\pagnote{PROTOTYPE-ARGUMENT-DECLARATION}.
+
+\item[infix \TT{@=}] ~\\
+See Allocation Call\pagnote{ALLOCATION-CALL}.
 
 \item[infix \TT{if}]
 \item[infix afix \TT{else}] \vspace*{-0.15in} ~\\
