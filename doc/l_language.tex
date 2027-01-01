@@ -9048,20 +9048,40 @@ must also be able to find them.
 \section{Memory Management}
 \label{MEMORY-MANAGEMENT}
 
-Space for local variables allocated by {\em variable-declarations}
-is allocated to the currently executing out-of-line function
-frame or by calls to `{\tt allocate} to the stack after this frame: see
-\pagref{VARIABLE-ALLOCATION} and \pagref{LOOP-ALLOCATION}
-for details.
+Local stacks are actually segments of a single total local stack.  There is
+always a current local stack, which is the last of these
+segments in the total local stack, and the current local stack may grow
+but not shrink.
+
+All the local variables of an out-of-line function (or file for
+top level code) are allocated to the total local stack when
+the out-of-line function is called (or file initialization begins).
+{\em Allocation-calls} that allocate to local memory allocate to the
+end of the current local stack.
+
+Local stack management of loop code blocks is somewhat different.
+See \pagref{LOOP-ALLOCATION}.
+
+When a code block terminates, the its local
+stack is deleted.  When the initialization of the of a code body file
+terminates, the local stack of that file is deleted.  When the
+initialization of the last initialize
+body of a module terminates, the local stack of the module is deleted.
+
+After program initialization, the {\tt std main} function is called to
+execute the program.  If this function returns {\tt true}, it is recalled.
+In between calls to the {\tt std main} function, the total local stack
+is empty, and this fact may be used to perform part of garbage collection
+that are best performed when there are no local stacks.
 
 Pointers to the heap (\skey{heap pointer}s) normally use the stub-body concept:
 the heap pointer points not at the body of a heap datum, but instead at a
 stub which begins with a body pointer at the body.  This can be
 used in a variety of garbage collection schemes.  All these
 schemes require that some special action be taken when a heap
-pointer is read into a stack variable, or when
+pointer is read into a local stack variable, or when
 a heap pointer is written into a heap datum, or when any location
-in the stack or heap that stores a heap pointer has its value
+in the local stack or heap that stores a heap pointer has its value
 changed.
 
 However instead of using stub-body, heap pointers can optionally be
