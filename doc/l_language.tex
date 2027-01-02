@@ -167,7 +167,7 @@ L-LANGUAGE
 (Draft 1d)
 \\[0.5ex]
 Robert L. Walton\\
-December 31, 2026
+January 2, 2026
 
 \bigskip
 
@@ -9078,14 +9078,9 @@ Pointers to the heap (\skey{heap pointer}s) normally use the stub-body concept:
 the heap pointer points not at the body of a heap datum, but instead at a
 stub which begins with a body pointer at the body.  This can be
 used in a variety of garbage collection schemes.  All these
-schemes require that some special action be taken when a heap
-pointer is read into a local stack variable, or when
-a heap pointer is written into a heap datum, or when any location
-in the local stack or heap that stores a heap pointer has its value
-changed.
-
-However instead of using stub-body, heap pointers can optionally be
-interpreted as pointing directly at the heap datum.
+schemes require that some special action be taken either when a heap
+pointer is read from a heap datum or external variable, or when
+a heap pointer is written into a heap datum or external variable.
 
 Specifically, the compiler recognizes the following options:
 
